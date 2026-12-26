@@ -860,7 +860,7 @@ body.dark-mode .case-figure .plate img { filter: brightness(0.9); }
 .qf-label { color: var(--ink-soft); font-size: 0.95rem; line-height: 1.4; }
 @media (max-width: 30em) {
   .quick-facts { grid-template-columns: 1fr; gap: 1rem; }
-  .quick-facts li { grid-template-columns: 4.25rem 1fr; align-items: center; gap: 0.75rem; }
+  .quick-facts li { grid-template-columns: 5.25rem 1fr; align-items: center; gap: 0.75rem; }
 }
 
 /* Resumes page: portrait page previews */
@@ -872,3 +872,43 @@ body.dark-mode .case-figure .plate img { filter: brightness(0.9); }
   .resume-list .project-shot { max-width: none; }
 }
 .resume-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+/*
+  Nami the cat (see setupNami in script.js). One sprite sheet, 8 columns:
+  row 1 walk facing left, row 2 sitting, rows 3 and 4 the same facing right,
+  because her two sides have different markings.
+*/
+.nami-track {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  height: 6rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+.nami {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 7.25rem;
+  aspect-ratio: 4 / 3;
+  background: url("assets/img/nami.webp") 0 0 / 800% 400%;
+  animation: nami-walk 1.1s steps(8) infinite;
+}
+.nami-right { background-position-y: 66.6667%; }
+.nami-sitting { background-position-y: 33.3333%; animation: nami-sit 5s step-end infinite; }
+.nami-right.nami-sitting { background-position-y: 100%; }
+@keyframes nami-walk { to { background-position-x: 114.2857%; } }
+/* Column n sits at n / 7: 0 eyes open, 1 blink, 2 meow, 3 tail flick */
+@keyframes nami-sit {
+  0%, 24%, 44%, 66%, 86% { background-position-x: 0%; }
+  20%, 82% { background-position-x: 14.2857%; }
+  36% { background-position-x: 42.8571%; }
+  52% { background-position-x: 28.5714%; }
+}
+@media (max-width: 47.5em) {
+  .nami { width: 6rem; }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .nami-track { display: none; }
+}
