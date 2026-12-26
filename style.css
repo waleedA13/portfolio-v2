@@ -874,9 +874,11 @@ body.dark-mode .case-figure .plate img { filter: brightness(0.9); }
 .resume-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
 
 /*
-  Nami the cat (see setupNami in script.js). One sprite sheet, 8 columns:
+  Nami the cat (see setupNami in script.js). One sprite sheet, 24 columns:
   row 1 walk facing left, row 2 sitting, rows 3 and 4 the same facing right,
   because her two sides have different markings.
+  Raise the ?v= number whenever the sheet changes, or browsers can pair an
+  old saved sheet with new code and draw her stretched.
 */
 .nami-track {
   position: fixed;
@@ -892,19 +894,18 @@ body.dark-mode .case-figure .plate img { filter: brightness(0.9); }
   bottom: 0;
   width: 7.25rem;
   aspect-ratio: 4 / 3;
-  background: url("assets/img/nami.webp") 0 0 / 800% 400%;
-  animation: nami-walk 1.1s steps(8) infinite;
+  background: url("assets/img/nami.webp?v=2") 0 0 / 2400% 400%;
+  translate: -100%;
 }
 .nami-right { background-position-y: 66.6667%; }
 .nami-sitting { background-position-y: 33.3333%; animation: nami-sit 5s step-end infinite; }
 .nami-right.nami-sitting { background-position-y: 100%; }
-@keyframes nami-walk { to { background-position-x: 114.2857%; } }
-/* Column n sits at n / 7: 0 eyes open, 1 blink, 2 meow, 3 tail flick */
+/* Column n sits at n / 23: 0 eyes open, 1 blink, 2 meow, 3 tail flick */
 @keyframes nami-sit {
   0%, 24%, 44%, 66%, 86% { background-position-x: 0%; }
-  20%, 82% { background-position-x: 14.2857%; }
-  36% { background-position-x: 42.8571%; }
-  52% { background-position-x: 28.5714%; }
+  20%, 82% { background-position-x: 4.3478%; }
+  36% { background-position-x: 13.0435%; }
+  52% { background-position-x: 8.6957%; }
 }
 @media (max-width: 47.5em) {
   .nami { width: 6rem; }

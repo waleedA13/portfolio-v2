@@ -96,7 +96,7 @@ function setupActiveNav() {
 function setupNami() {
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (!("animate" in Element.prototype)) return;
+  if (!window.CSS || !CSS.supports("translate", "1px")) return;
 
   function between(min, max) { return min + Math.random() * (max - min); }
 
@@ -115,7 +115,8 @@ function setupNami() {
 
     var goingRight = Math.random() < 0.5;
     var width = cat.offsetWidth;
-    var speed = width / 2; // px per second, matched to the walk cycle so her paws don't slide
+    var fps = 24; // one walk cycle a second
+    var step = width * 0.4375 / 24; // px per drawing, matched to the walk cycle so her paws don't slide
     var left = -width;
     var right = track.offsetWidth;
     var start = goingRight ? left : right;
@@ -123,21 +124,33 @@ function setupNami() {
     cat.classList.toggle("nami-right", goingRight);
 
     function walk(from, to) {
+      var total = Math.ceil(Math.abs(to - from) / step);
+      var direction = to > from ? 1 : -1;
       cat.classList.remove("nami-sitting");
-      return cat.animate(
-        [{ translate: from + "px" }, { translate: to + "px" }],
-        { duration: Math.abs(to - from) / speed * 1000, fill: "forwards" }
-      ).finished;
+
+      // She moves only when the drawing changes. Gliding between drawings
+      // makes her planted paws shake.
+      return new Promise(function (resolve) {
+        var began = null;
+        requestAnimationFrame(function draw(now) {
+          if (began === null) began = now;
+          var n = Math.min(Math.floor((now - began) * fps / 1000), total);
+          cat.style.translate = (from + direction * n * step) + "px";
+          cat.style.backgroundPositionX = (n % 24) / 23 * 100 + "%";
+          if (n < total) requestAnimationFrame(draw);
+          else resolve(from + direction * total * step);
+        });
+      });
     }
 
-    function sit() {
+    function sit(at) {
       cat.classList.add("nami-sitting");
-      return wait(5000);
+      return wait(5000).then(function () { return at; });
     }
 
     var stop = start + (end - start) * between(0.25, 0.75);
     var trip = Math.random() < 0.6
-      ? walk(start, stop).then(sit).then(function () { return walk(stop, end); })
+      ? walk(start, stop).then(sit).then(function (at) { return walk(at, end); })
       : walk(start, end);
 
     return trip.then(function () { track.remove(); });
