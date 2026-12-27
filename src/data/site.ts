@@ -6,7 +6,8 @@ export const site = {
   email: 'waleedalghaithi13@gmail.com',
   github: 'https://github.com/waleedA13',
   linkedin: 'https://www.linkedin.com/in/waleedalghaithi/',
-  shareImage: '/assets/profile.jpg',
+  /** The picture LinkedIn and others show with a link. They keep old ones, so give a new picture a new file name. */
+  shareImage: { src: '/assets/share.png', width: 1200, height: 630, alt: "Waleed Alghaithi's site: a cat on a cat tree in front of a pixel Bay Bridge at night, with the words I like figuring out why models get things wrong." },
 };
 
 export type NavKey = 'projects' | 'work' | 'toolbox' | 'about' | 'resume' | 'cv';
