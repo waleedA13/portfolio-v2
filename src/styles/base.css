@@ -104,8 +104,8 @@ strong { font-weight: 600; color: var(--color-text); }
   clip-path: var(--ear);
   transition: translate var(--slow) var(--ease);
 }
-/* The button someone was just sent to keeps its ears up. */
-.button[data-lit] { outline: 0.1875rem solid var(--color-henry); outline-offset: 0.3125rem; }
+/* A quiet hint on the button someone was just sent to: a little lighter, with its ears up. */
+.button[data-lit] { --face: color-mix(in srgb, var(--color-surface) 80%, var(--color-accent)); }
 .button[data-lit]::before, .button[data-lit]::after { translate: 0 -100%; }
 .button::before { left: calc(2 * var(--pixel)); }
 .button::after { right: calc(2 * var(--pixel)); scale: -1 1; }
