@@ -22,7 +22,7 @@ const tones = [...css.matchAll(/([^{}]+)\{([^{}]*--color-page:[^{}]*)\}/g)].map(
   colors: Object.fromEntries([...body.matchAll(/--color-([\w-]+): (#[0-9a-f]{6});/g)].map(([, name, hex]) => [name, hex])),
 }));
 
-test('there are three tones in each theme', () => assert.equal(tones.length, 6));
+test('each theme has three tones, and a quieter carpet for small screens', () => assert.equal(tones.length, 8));
 
 for (const { name, colors } of tones) {
   test(`text is readable: ${name}`, () => {

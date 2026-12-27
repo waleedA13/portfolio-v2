@@ -230,3 +230,38 @@
   --color-henry: #7a4300;
   --color-accent: var(--color-nami);
 }
+
+/*
+  Without room for the tree, its boards are strips along the top and bottom of the screen.
+  They are always in view there, so they are as quiet as the other buttons.
+  The surface color is the board you are on.
+*/
+@media not (--tree-fits) {
+  [data-tone='carpet'] {
+    color-scheme: dark;
+    --color-page: #221c33;
+    --color-surface: #43356a;
+    --color-text: #ddd6e8;
+    --color-text-soft: #cfc8dc;
+    --color-text-faint: #b9b0ca;
+    --color-rule: #40375a;
+    --color-control: #8b80a4;
+    --color-edge: #40375a;
+    --color-nami: #c4a6f7;
+    --color-henry: #f0b35a;
+  }
+
+  [data-theme='light'] [data-tone='carpet'] {
+    color-scheme: light;
+    --color-page: #eeeaf5;
+    --color-surface: #d6c9ee;
+    --color-text: #2a2040;
+    --color-text-soft: #403652;
+    --color-text-faint: #51465f;
+    --color-rule: #c3b8d8;
+    --color-control: #74698c;
+    --color-edge: #b9adcf;
+    --color-nami: #5226a0;
+    --color-henry: #753e00;
+  }
+}
