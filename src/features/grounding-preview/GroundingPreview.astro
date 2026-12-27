@@ -1,14 +1,21 @@
 ---
+import { TABLE_CENTER } from './regex-grounder.ts';
+
 const examples = ['push to (1.30, 0.85)', 'push it 5 cm to the right', 'upper-left corner', 'push it next to the marker'];
 const lines = [-10, -5, 0, 5, 10];
+// Every second line has its coordinate. Up is a larger x and left is a larger y, the way the robot sees it.
+const labels = [-15, -5, 5, 15].map((at) => ({ at, x: (TABLE_CENTER.x - at / 100).toFixed(2), y: (TABLE_CENTER.y - at / 100).toFixed(2) }));
 ---
 
 <div data-grounding-preview>
-  <svg viewBox="-35 -21 70 42" role="img" aria-label="Table seen from above, with a block on it.">
+  <svg viewBox="-35 -22 70 48" role="img" aria-label="Table seen from above, with a block on it. In meters, x goes from 1.19 near the robot to 1.49 at the far side, and y from 0.60 on the right to 0.90 on the left.">
     <rect class="table" x="-15" y="-15" width="30" height="30" />
     {lines.map((at) => <path class="line" d={`M${at} -15V15M-15 ${at}H15`} />)}
-    <text x="0" y="-16.5">far side</text>
-    <text x="0" y="19">robot</text>
+    {labels.map(({ at, x, y }) => <><text class="x" x="-18.4" y={at} dy="0.35em">{x}</text><text x={at} y="20.4">{y}</text></>)}
+    <text class="x" x="-18.4" y="-18.8">x (m)</text>
+    <text class="y" x="19" y="20.4">y (m)</text>
+    <text x="0" y="-18.8">far side</text>
+    <text x="0" y="24.6">robot</text>
     <g data-target><circle r="2.6" /><circle class="middle" r="0.6" /></g>
     <g data-block><rect x="-2" y="-2" width="4" height="4" /></g>
   </svg>
@@ -25,10 +32,15 @@ const lines = [-10, -5, 0, 5, 10];
 </div>
 
 <style>
+  @import '../../styles/breakpoints.css';
+
   svg { display: block; width: 100%; }
   .table { fill: var(--color-surface); stroke: var(--color-control); stroke-width: 0.25; }
   .line { fill: none; stroke: var(--color-rule); stroke-width: 0.15; }
   text { fill: var(--color-text-faint); font-size: 2.2px; text-anchor: middle; }
+  .x { text-anchor: end; }
+  .y { text-anchor: start; }
+  @media not (--from-small) { text { font-size: 2.8px; } }
   [data-block] rect { fill: var(--color-nami); }
   [data-block] { transition: transform calc(var(--slow) * 2.5) var(--ease); }
   [data-target] { opacity: 0; }
