@@ -1,21 +1,22 @@
 {
   "name": "portfolio-v2",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build"
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "test": "node --test \"tests/*.test.ts\""
   },
   "dependencies": {
-    "next": "15.5.29",
-    "react": "19.1.1",
-    "react-dom": "19.1.1"
+    "astro": "7.5.3"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "4.1.16",
-    "@types/node": "24.10.0",
-    "@types/react": "19.2.2",
-    "@types/react-dom": "19.2.2",
-    "tailwindcss": "4.1.16",
-    "typescript": "5.9.3"
+    "@astrojs/check": "0.9.12",
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3"
   }
 }

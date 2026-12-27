@@ -1,0 +1,42 @@
+@import '../../styles/breakpoints.css';
+
+.cat {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: calc(var(--layer-tree) - 1);
+  width: var(--cat-width);
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  background: 0 0 no-repeat;
+  cursor: pointer;
+  transition: top var(--slow) var(--ease), visibility var(--slow);
+}
+/* On a phone there are words right above the shelf, so the cat ducks behind it while you read. */
+.cat[data-hiding] { top: var(--cat-width); visibility: hidden; }
+
+.cat-says {
+  position: absolute;
+  bottom: 45%;
+  width: max-content;
+  max-width: min(16rem, 55vw);
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-ink);
+  background: var(--color-plate);
+  clip-path: var(--corners);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  text-shadow: none;
+  pointer-events: none;
+}
+.cat-says:empty { display: none; }
+.cat-says[data-side='right'] { left: 82%; }
+.cat-says[data-side='left'] { right: 82%; }
+
+@media (--tree-fits) {
+  .cat { z-index: var(--layer-cat); }
+  .cat[data-hiding] { top: 0; visibility: visible; }
+}

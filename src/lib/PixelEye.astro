@@ -1,0 +1,35 @@
+---
+// Nami's eye, drawn on a grid of 28 by 16. Her pupil is wide at night and a slit in the morning.
+interface Props {
+  mirrored?: boolean;
+}
+
+/** Where each row of the eye starts, and how long it is. */
+const rows = [[10, 9], [7, 14], [5, 18], [3, 21], [2, 23], [1, 25], [1, 26], [2, 24], [3, 22], [5, 18], [8, 12], [11, 6]];
+const slit = [[-1, -5, 2, 10], [-2, -3, 4, 6]];
+const wide = [[-2, -5, 4, 10], [-3, -4, 6, 8], [-4, -3, 8, 6]];
+---
+
+<svg class="eye" viewBox="0 0 28 16" shape-rendering="crispEdges" aria-hidden="true">
+  <g transform={Astro.props.mirrored ? 'translate(28 0) scale(-1 1)' : undefined}>
+    {rows.map(([x, width], y) => <path class="rim" d={`M${x - 1} ${y + 2}h${width + 2}v1H${x - 1}zM${x} ${y + 1}h${width}v3H${x}z`} />)}
+    {rows.map(([x, width], y) => <rect class:list={['iris', { shade: y < 3 }]} x={x} y={y + 2} width={width} height="1" />)}
+  </g>
+  <g data-pupil>
+    <g transform="translate(14 8)">
+      <g class="wide">{wide.map(([x, y, width, height]) => <rect {...{ x, y, width, height }} />)}</g>
+      <g class="slit">{slit.map(([x, y, width, height]) => <rect {...{ x, y, width, height }} />)}</g>
+      <rect class="glint" x="1" y="-3" width="2" height="2" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .eye { display: block; width: 100%; overflow: visible; }
+  .rim, rect { fill: var(--color-ink); }
+  .iris { fill: var(--color-cat-eye); }
+  .shade { fill: var(--color-cat-eye-shade); }
+  .glint { fill: var(--color-plate); }
+  .slit, :global([data-theme='light']) .wide { display: none; }
+  :global([data-theme='light']) .slit { display: inline; }
+</style>

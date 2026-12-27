@@ -1,0 +1,48 @@
+---
+const examples = ['push to (1.30, 0.85)', 'push it 5 cm to the right', 'upper-left corner', 'push it next to the marker'];
+const lines = [-10, -5, 0, 5, 10];
+---
+
+<div data-grounding-preview>
+  <svg viewBox="-35 -21 70 42" role="img" aria-label="Table seen from above, with a block on it.">
+    <rect class="table" x="-15" y="-15" width="30" height="30" />
+    {lines.map((at) => <path class="line" d={`M${at} -15V15M-15 ${at}H15`} />)}
+    <text x="0" y="-16.5">far side</text>
+    <text x="0" y="19">robot</text>
+    <g data-target><circle r="2.6" /><circle class="middle" r="0.6" /></g>
+    <g data-block><rect x="-2" y="-2" width="4" height="4" /></g>
+  </svg>
+  <form>
+    <label for="robot-order">Tell the robot where to push the block</label>
+    <div class="field">
+      <input id="robot-order" type="text" autocomplete="off" maxlength="80" value={examples[1]} />
+      <button class="button button-solid" type="submit">Push</button>
+    </div>
+  </form>
+  <div class="examples">{examples.map((example) => <button type="button" data-example>{example}</button>)}</div>
+  <p class="result" role="status" data-result>Each square is 5 cm. The rules look for coordinates, then distances, then named corners.</p>
+  <p class="note">These are our team's regex rules, rewritten for the browser. The robot arm isn't simulated here.</p>
+</div>
+
+<style>
+  svg { display: block; width: 100%; }
+  .table { fill: var(--color-surface); stroke: var(--color-control); stroke-width: 0.25; }
+  .line { fill: none; stroke: var(--color-rule); stroke-width: 0.15; }
+  text { fill: var(--color-text-faint); font-size: 2.2px; text-anchor: middle; }
+  [data-block] rect { fill: var(--color-nami); }
+  [data-block] { transition: transform calc(var(--slow) * 2.5) var(--ease); }
+  [data-target] { opacity: 0; }
+  [data-target][data-shown] { opacity: 1; }
+  [data-target] circle { fill: none; stroke: var(--color-henry); stroke-width: 0.5; }
+  [data-target] .middle { fill: var(--color-henry); }
+
+  form label { font-weight: 600; }
+  .field { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
+  input { flex: 1; min-width: 0; min-height: var(--tap-size); padding: 0 var(--space-4); background: var(--color-surface); border: var(--pixel) solid var(--color-control); clip-path: var(--corners); }
+  input:focus-visible { outline-offset: calc(-1 * var(--pixel)); }
+  .examples { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-top: var(--space-1); }
+  .examples button { min-height: var(--tap-size); background: none; border: 0; color: var(--color-text-soft); font-size: var(--text-sm); text-decoration: underline; text-decoration-color: var(--color-control); text-underline-offset: 0.25em; cursor: pointer; }
+  .examples button:hover { color: var(--color-accent); }
+  .result { min-height: 6.4em; font-size: var(--text-sm); line-height: 1.6; }
+  .note { color: var(--color-text-faint); font-size: var(--text-sm); }
+</style>

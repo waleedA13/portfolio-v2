@@ -1,0 +1,127 @@
+@import './breakpoints.css';
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  /* 100% is whatever text size the visitor's browser is set to. Past a big monitor, everything grows with the screen. */
+  font-size: max(clamp(100%, 93.75% + 0.25vw, 112.5%), min(0.8vw, 1.35vh));
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--space-6);
+  /* Keeps whatever has focus clear of the shelf along the bottom of small screens. */
+  scroll-padding-bottom: calc(var(--shelf-height) + var(--space-7));
+  -webkit-text-size-adjust: 100%;
+}
+html[data-still] { scroll-behavior: auto; }
+
+body {
+  color: var(--color-text);
+  /* What shows if the painting can't run. */
+  background: var(--art-sky);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-wrap: break-word;
+}
+
+[data-tone] { color: var(--color-text); background: var(--color-page); text-shadow: none; }
+/* Words straight on the scene keep an edge of sky, for when they cross a lit window. */
+.page { text-shadow: 0 0 0.35em var(--art-sky), 0 0 0.12em var(--art-sky); }
+
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+h1, .display { font-weight: 800; line-height: 0.95; letter-spacing: -0.04em; }
+h1 { font-size: var(--text-2xl); }
+.display { font-size: var(--text-3xl); }
+.lead { font-size: var(--text-lg); line-height: 1.45; }
+/* About 75 characters a line. Longer ones make it easy to lose your place. */
+p, dd { max-width: var(--line-length); }
+p { text-wrap: pretty; }
+strong { font-weight: 600; color: var(--color-text); }
+::selection { background: var(--color-accent); color: var(--color-page); }
+
+:focus-visible { outline: 0.1875rem solid var(--color-henry); outline-offset: 0.1875rem; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.panel { position: relative; clip-path: var(--corners-large); padding: clamp(1.25rem, 3vw, 2.5rem); }
+
+.link { color: var(--color-text); font-weight: 600; text-decoration-color: var(--color-accent); text-decoration-thickness: 0.125rem; text-underline-offset: 0.2em; transition: color var(--quick); }
+.link:hover { color: var(--color-accent); }
+
+/*
+  Anything you can press stands up like a key and goes down when pressed. Its corners are
+  drawn with shadows, so nothing cuts off its ears or its focus ring.
+*/
+.key, .button {
+  --face: var(--color-page);
+  --depth: var(--press-depth);
+  --side: calc(2 * var(--pixel));
+  --notch: calc(-1 * var(--pixel));
+  background: var(--face);
+  border: 0;
+  text-shadow: none;
+  box-shadow:
+    calc(-1 * var(--side)) 0 0 var(--notch) var(--face),
+    var(--side) 0 0 var(--notch) var(--face),
+    0 var(--depth) 0 0 var(--color-edge),
+    calc(-1 * var(--side)) var(--depth) 0 var(--notch) var(--color-edge),
+    var(--side) var(--depth) 0 var(--notch) var(--color-edge);
+  cursor: pointer;
+  transition: translate var(--quick) var(--ease), box-shadow var(--quick) var(--ease), background-color var(--quick);
+}
+.key:active, .button:active { translate: 0 var(--depth); box-shadow: calc(-1 * var(--side)) 0 0 var(--notch) var(--face), var(--side) 0 0 var(--notch) var(--face); }
+
+/* Point at a button and it grows cat ears. They are its own color, so nobody sees them until they rise. */
+.button {
+  --face: var(--color-surface);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-size);
+  padding: 0 var(--space-3);
+  margin-bottom: var(--press-depth);
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--color-text);
+}
+.button-solid { --face: var(--color-action); color: var(--color-ink); }
+.button::before, .button::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  width: calc(6 * var(--pixel));
+  height: calc(4 * var(--pixel));
+  background: var(--face);
+  clip-path: var(--ear);
+  transition: translate var(--slow) var(--ease);
+}
+/* The button someone was just sent to keeps its ears up. */
+.button[data-lit] { outline: 0.1875rem solid var(--color-henry); outline-offset: 0.3125rem; }
+.button[data-lit]::before, .button[data-lit]::after { translate: 0 -100%; }
+.button::before { left: calc(2 * var(--pixel)); }
+.button::after { right: calc(2 * var(--pixel)); scale: -1 1; }
+.button:focus-visible::before, .button:focus-visible::after { translate: 0 -100%; }
+
+@media (--can-hover) {
+  .button:hover::before, .button:hover::after { translate: 0 -100%; }
+}
+@media (--from-small) {
+  .button { padding: 0 var(--space-5); }
+}
+@media (--tree-fits) {
+  html { scroll-padding-bottom: 0; }
+}
+
+@media (--calm) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
+  html { scroll-behavior: auto; }
+}

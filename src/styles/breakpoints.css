@@ -1,0 +1,14 @@
+/* CSS variables don't work in media queries, so breakpoints are named here once. */
+@custom-media --from-small (width >= 40em);
+@custom-media --from-medium (width >= 62em);
+@custom-media --from-large (width >= 90em);
+@custom-media --from-larger (width >= 105em);
+@custom-media --from-wide (width >= 120em);
+/* The cat tree stands beside the page only if the page can stay in the middle. Otherwise it is a shelf along the bottom. */
+@custom-media --tree-fits (width >= 75em);
+/* A phone on its side, or a very low window. */
+@custom-media --short (height < 40em);
+/* A phone too low to fit the whole first screen above the shelf. */
+@custom-media --low-phone (width < 62em) and (height < 47em);
+@custom-media --can-hover (hover: hover) and (pointer: fine);
+@custom-media --calm (prefers-reduced-motion: reduce);

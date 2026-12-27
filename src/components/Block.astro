@@ -1,0 +1,19 @@
+---
+// A part of the page: a big title on the art, then whatever goes in the slot.
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<section id={id}>
+  <h2 class="display">{title}</h2>
+  <slot />
+</section>
+
+<style>
+  section { margin-top: var(--space-section); }
+  h2 { margin-bottom: var(--space-6); }
+</style>

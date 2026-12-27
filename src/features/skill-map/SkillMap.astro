@@ -1,0 +1,79 @@
+---
+/*
+  Skills on the left, projects and jobs on the right. Point at one and lines show what it
+  connects to, the way attention between words is usually drawn.
+*/
+import { placesUsing, type Place } from './matches.ts';
+
+interface Props {
+  groups: { title: string; skills: string[] }[];
+  places: Place[];
+  /** The skill whose matches show first. */
+  start: string;
+}
+
+const { groups, places, start } = Astro.props;
+---
+
+<div class="map" data-skill-map>
+  <svg aria-hidden="true"></svg>
+  <dl>
+    {groups.map((group) => (
+      <div>
+        <dt>{group.title}</dt>
+        <dd>
+          <ul>
+            {group.skills.map((skill) => {
+              const used = placesUsing(skill, places);
+              return (
+                <li>
+                  {used.length ? (
+                    <button class="key" type="button" aria-pressed={String(skill === start) as 'true' | 'false'} data-skill={used.join(' ')}>
+                      {skill}<span class="sr-only">, used in {used.map((i) => places[i].title).join(', ')}</span>
+                    </button>
+                  ) : <span>{skill}</span>}
+                </li>
+              );
+            })}
+          </ul>
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <ul class="places" aria-label="Where I used them">{places.map((place) => <li data-place><a href={place.href}>{place.title}{place.note && <small>{place.note}</small>}</a></li>)}</ul>
+</div>
+
+<style>
+  @import '../../styles/breakpoints.css';
+
+  .map { position: relative; display: grid; gap: var(--space-6); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  svg :global(path) { fill: none; stroke: var(--color-accent); stroke-width: 0.1875rem; stroke-linecap: round; }
+  /* Lines pass behind the skills, never through their names. */
+  dl { position: relative; z-index: var(--layer-content); display: grid; gap: var(--space-5); align-content: space-between; pointer-events: none; }
+  dl button { pointer-events: auto; }
+  dt { font-family: var(--font-display); font-weight: 700; font-size: var(--text-md); margin-bottom: var(--space-2); }
+  dd ul { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  dd button, dd span:not(:global(.sr-only)) { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 var(--space-3); background: var(--color-surface); font-weight: 500; }
+  dd span:not(:global(.sr-only)) { clip-path: var(--corners); }
+  dd button { --face: var(--color-surface); --depth: var(--pixel); }
+  dd button[data-on] { --face: var(--color-accent); background: var(--face); color: var(--color-page); }
+  .places a { color: var(--color-text-faint); text-decoration: none; transition: color var(--quick); }
+  .places small { display: block; font-size: var(--text-sm); font-weight: 500; }
+  .places [data-on] a { color: var(--color-accent); font-weight: 700; }
+  .places a:hover { text-decoration: underline; }
+
+  /* On phones the answer stays in sight along the bottom, and only the matches are listed. */
+  @media not (--from-medium) {
+    .places { position: sticky; bottom: calc(var(--shelf-height) + env(safe-area-inset-bottom)); z-index: calc(var(--layer-content) + 1); display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: var(--text-sm); margin: 0 calc(-1 * clamp(1.25rem, 3vw, 2.5rem)) calc(-1 * clamp(1.25rem, 3vw, 2.5rem)); padding: var(--space-2) clamp(1.25rem, 3vw, 2.5rem) var(--space-6); background: var(--color-surface); }
+    dl button { scroll-margin-bottom: 9rem; }
+    .places li:not([data-on]) { display: none; }
+    .places a { display: inline-flex; align-items: center; min-height: 2rem; }
+    .places small { display: none; }
+  }
+
+  @media (--from-medium) {
+    .map { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(4rem, 9vw, 9rem); }
+    .places { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-2); }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+import type { Block } from '../data/types.ts';
+import RichText from './RichText.astro';
+
+interface Props {
+  blocks: Block[];
+}
+---
+
+{Astro.props.blocks.map((block) => {
+  if (block.kind === 'p') return <p><RichText text={block.text} /></p>;
+  if (block.kind === 'h3') return <h3>{block.text}</h3>;
+  if ('items' in block) {
+    const List = block.kind;
+    return <List>{block.items.map((item) => <li><RichText text={item} /></li>)}</List>;
+  }
+  if (block.kind === 'table') {
+    // Columns after the first are numbers when every cell starts like one.
+    const numeric = block.headers.map(
+      (_, column) => column > 0 && block.rows.every((row) => /^([\d.,–%±\s]+.*%?|n\/a)$/.test(row[column])),
+    );
+    return (
+      <div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Table">
+          <table>
+            <thead><tr>{block.headers.map((header, i) => <th class:list={{ number: numeric[i] }}>{header}</th>)}</tr></thead>
+            <tbody>
+              {block.rows.map((row, r) => (
+                <tr class:list={{ best: r === block.highlight }}>
+                  {row.map((cell, i) => <td class:list={{ number: numeric[i] }}><RichText text={cell} /></td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {block.note && <p class="caption"><RichText text={block.note} /></p>}
+      </div>
+    );
+  }
+  return (
+    <figure>
+      <div class:list={{ pair: block.images.length > 1, plate: block.plate }}>
+        {block.images.map((image) => (
+          <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+        ))}
+      </div>
+      <figcaption class="caption"><RichText text={block.caption} /></figcaption>
+    </figure>
+  );
+})}
+
+<style>
+  p, li { color: var(--color-text-soft); font-size: var(--text-md); line-height: 1.7; }
+  h3 { font-size: var(--text-md); margin-top: var(--space-4); }
+  ul { list-style: disc; padding-left: var(--space-5); }
+  ol { list-style: decimal; padding-left: var(--space-5); }
+  li + li { margin-top: var(--space-2); }
+  li::marker { color: var(--color-accent); }
+  .caption { font-size: var(--text-sm); line-height: 1.6; color: var(--color-text-faint); margin-top: var(--space-3); }
+
+  img { clip-path: var(--corners); }
+  .plate { background: var(--color-plate); clip-path: var(--corners); }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); max-width: 30rem; }
+
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-base); }
+  th, td { text-align: left; padding: var(--space-3) var(--space-4) var(--space-3) 0; vertical-align: top; }
+  th { font-size: var(--text-sm); font-weight: 500; color: var(--color-text-faint); border-bottom: 0.0625rem solid var(--color-control); white-space: nowrap; }
+  td { color: var(--color-text-soft); border-bottom: 0.0625rem solid var(--color-rule); }
+  .number { text-align: right; padding: var(--space-3) 0 var(--space-3) var(--space-4); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .best td { color: var(--color-text); font-weight: 600; }
+</style>

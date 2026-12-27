@@ -1,0 +1,32 @@
+---
+// Content in the default slot sits on top of the hills.
+---
+
+<div class="hills" data-yarn-hills>
+  <canvas aria-hidden="true"></canvas>
+  <div class="content"><slot /></div>
+  <div class="play">
+    <p>Tap or click a hill to drop a ball of yarn. It rolls downhill the way a model learns, one small step at a time.</p>
+    <button class="button button-solid" type="button">Drop some yarn</button>
+    <p class="result" role="status" data-result></p>
+  </div>
+</div>
+
+<style>
+  @import '../../styles/breakpoints.css';
+
+  .hills { position: relative; overflow: hidden; padding: clamp(1.25rem, 3vw, 2.5rem); }
+  canvas { position: absolute; inset: 0 auto auto 0; image-rendering: pixelated; cursor: pointer; }
+  .content, .play { position: relative; z-index: var(--layer-content); pointer-events: none; }
+  .content :global(:is(p, dl, figure, h2, h3)), .play > * { pointer-events: auto; }
+  .play { padding-top: 13rem; }
+  .play p { max-width: 24rem; }
+  .play .button { margin-top: var(--space-3); }
+  .result { min-height: 3.3em; margin-top: var(--space-3); color: var(--color-henry); }
+
+  @media (--from-large) {
+    /* Beside the text, the hills on the right are free to play with. */
+    .hills { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 2fr); gap: var(--space-7); }
+    .play { padding: 0; align-self: end; }
+  }
+</style>

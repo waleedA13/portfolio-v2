@@ -1,0 +1,28 @@
+---
+// Stops everything that moves by itself. It shows up with the script, because without it nothing moves.
+---
+
+<button class="motion-toggle" type="button" data-motion-toggle hidden>
+  <svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
+    <path class="pause" d="M1 1h2v6H1zM5 1h2v6H5z" />
+    <path class="play" d="M1 0h2v8H1zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z" />
+  </svg>
+  <span data-motion-label>Pause motion</span>
+</button>
+
+<style>
+  @import '../styles/breakpoints.css';
+
+  .motion-toggle { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: var(--tap-size); min-height: var(--tap-size); padding: 0 var(--space-2); font-size: var(--text-sm); font-weight: 700; background: none; border: 0; cursor: pointer; }
+  /* Its place is kept until the script is ready, so the boards above it don't jump. */
+  .motion-toggle[hidden] { visibility: hidden; }
+  @media (--calm) { .motion-toggle[hidden] { display: none; } }
+  @media (scripting: none) { .motion-toggle[hidden] { display: none; } }
+  .motion-toggle:hover { color: var(--color-accent); }
+  .motion-toggle:focus-visible { outline-offset: -0.1875rem; }
+  svg { width: 1rem; flex: none; fill: currentColor; }
+  .play, :global([data-still]) .pause { display: none; }
+  :global([data-still]) .play { display: inline; }
+  /* Beside the light switch on small screens there is only room for the sign. */
+  @media not (--tree-fits) { span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+</style>

@@ -1,0 +1,16 @@
+---
+// A pair of cat's eyes that follow the cursor. Decoration only.
+import PixelEye from '../../lib/PixelEye.astro';
+---
+
+<div class="eyes" aria-hidden="true" data-watching-eyes>
+  <PixelEye />
+  <PixelEye mirrored />
+</div>
+
+<style>
+  .eyes { display: flex; gap: calc(14 * var(--pixel)); }
+  .eyes > :global(*) { flex: none; width: calc(56 * var(--pixel)); animation: blink 6.5s steps(1) infinite; }
+  :global([data-still]) .eyes > :global(*) { animation: none; }
+  @keyframes blink { 0%, 100% { transform: none; } 96% { transform: scaleY(0.4); } 97% { transform: scaleY(0.12); } 98.5% { transform: scaleY(0.4); } 99.5% { transform: none; } }
+</style>

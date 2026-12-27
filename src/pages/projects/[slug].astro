@@ -1,0 +1,123 @@
+---
+import ContentBlocks from '../../components/ContentBlocks.astro';
+import RichText from '../../components/RichText.astro';
+import { neighbors, projects } from '../../data/projects.ts';
+import type { Project } from '../../data/types.ts';
+import PageLayout from '../../layouts/PageLayout.astro';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { prev, next } = neighbors(project.slug);
+const heading = project.pageTitle ?? project.title;
+const facts = project.facts.filter((fact) => fact.label !== 'Links');
+const linksNote = project.facts.find((fact) => fact.label === 'Links');
+---
+
+<PageLayout
+  title={`${heading} · Waleed Alghaithi`}
+  shareTitle={heading}
+  description={project.description}
+  path={`/projects/${project.slug}.html`}
+  type="article"
+  current="projects"
+>
+  <main id="main">
+    <article>
+      <header>
+        <a class="button back" href={`/#project-${project.slug}`}>&larr; All projects</a>
+        <p class="meta">{project.meta}</p>
+        <h1>{heading}</h1>
+      </header>
+
+      <div class="paper panel" data-tone="night">
+      <p class="lede"><RichText text={project.lede} /></p>
+      <dl class="facts">
+        {facts.map((fact) => (
+          <div><dt>{fact.label}</dt><dd><RichText text={fact.text} /></dd></div>
+        ))}
+        <div>
+          <dt>Links</dt>
+          <dd>
+            {project.links.map((link) => (
+              <><a class="link" href={link.href} target="_blank" rel="noopener">{link.label}{link.href.endsWith('.pdf') && ' (PDF)'}</a>{' '}</>
+            ))}
+            {linksNote && <RichText text={linksNote.text} />}
+          </dd>
+        </div>
+      </dl>
+
+      <nav class="contents" aria-label="On this page">
+        <p>On this page</p>
+        <ul>{project.sections.map((section) => <li><a href={`#${section.id}`}>{section.title}</a></li>)}</ul>
+      </nav>
+
+      {project.sections.map((section) => (
+        <section id={section.id}>
+          <h2>{section.title}</h2>
+          <ContentBlocks blocks={section.blocks} />
+        </section>
+      ))}
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="More projects">
+      {prev ? (
+        <a class="panel" data-tone="plum" href={`/projects/${prev.slug}.html`}><span>&larr; Previous</span><strong>{prev.title}</strong><span>{prev.pagerNote}</span></a>
+      ) : (
+        <a class="panel" data-tone="plum" href="/#projects"><span>&larr; Back</span><strong>All projects</strong></a>
+      )}
+      {next ? (
+        <a class="next panel" data-tone="plum" href={`/projects/${next.slug}.html`}><span>Next &rarr;</span><strong>{next.title}</strong><span>{next.pagerNote}</span></a>
+      ) : (
+        <a class="next panel" data-tone="plum" href="/#projects"><span>Back &rarr;</span><strong>All projects</strong></a>
+      )}
+    </nav>
+  </main>
+</PageLayout>
+
+<style>
+  @import '../../styles/breakpoints.css';
+
+  main { max-width: 56rem; margin-inline: auto; }
+  .meta { margin: var(--space-5) 0 var(--space-3); }
+  .lede { font-size: var(--text-lg); line-height: 1.5; margin-bottom: var(--space-6); max-width: var(--reading-width); }
+
+  .paper { margin-top: var(--space-6); display: grid; }
+  .paper > * { min-width: 0; }
+  .facts { display: grid; gap: var(--space-5) var(--space-6); align-content: start; }
+  dt { font-weight: 700; margin-bottom: var(--space-1); }
+  dd { color: var(--color-text-soft); }
+  .facts > div:first-child dd { color: var(--color-text); font-size: var(--text-md); }
+  dd .link { margin-right: var(--space-3); }
+  article :global(code) { font-family: ui-monospace, monospace; font-size: 0.9em; background: var(--color-surface); padding: 0.1em 0.35em; }
+
+  .contents { margin-top: var(--space-6); }
+  .contents p { font-weight: 700; }
+  .contents ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+  .contents a { display: inline-flex; align-items: center; min-height: var(--tap-size); color: var(--color-text-soft); text-underline-offset: 0.25em; text-decoration-color: var(--color-control); }
+  .contents a:hover { color: var(--color-accent); }
+
+  section { margin-top: var(--space-7); max-width: var(--reading-width); }
+  h2 { font-size: var(--text-xl); }
+  section :global(li) { max-width: var(--line-length); }
+  section > :global(* + *) { margin-top: var(--space-4); }
+
+  .pager { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
+  .pager a { display: grid; align-content: start; text-decoration: none; color: var(--color-text-soft); }
+  .pager strong { font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.25; transition: color var(--quick); }
+  .pager a:hover strong { color: var(--color-accent); }
+
+  @media (--from-small) {
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .facts > div:first-child { grid-column: 1 / -1; }
+    .pager { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .next { text-align: right; }
+  }
+</style>

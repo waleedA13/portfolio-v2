@@ -1,0 +1,24 @@
+---
+// Its label says what pressing it does, and the pupil shows how light it is now.
+import PixelEye from '../lib/PixelEye.astro';
+---
+
+<button class="theme-toggle" type="button" data-theme-toggle>
+  <span class="eye"><PixelEye /></span>
+  <span class="at-night">Light mode</span><span class="in-the-morning">Dark mode</span>
+</button>
+
+<style>
+  @import '../styles/breakpoints.css';
+
+  .theme-toggle { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-size); padding: 0 var(--space-2); font-size: var(--text-sm); font-weight: 700; background: none; border: 0; cursor: pointer; }
+  .theme-toggle:hover { color: var(--color-accent); }
+  .theme-toggle:focus-visible { outline-offset: -0.1875rem; }
+  .eye { width: 1.75rem; flex: none; }
+  .in-the-morning, :global([data-theme='light']) .at-night { display: none; }
+  :global([data-theme='light']) .in-the-morning { display: inline; }
+
+  /* The narrowest phones have room for the eye, not the words. Screen readers still get them. */
+  @media (width < 23.4em) { .theme-toggle span:not(.eye) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  @media (--tree-fits) { .theme-toggle { justify-content: center; } }
+</style>

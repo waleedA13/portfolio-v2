@@ -1,0 +1,62 @@
+---
+/*
+  Titles on one side, one big stage on the other. On phones it is a single list, and the chosen
+  project opens under its own title. Each panel in the slot needs id="project-<slug>" and
+  data-panel. Without JavaScript every panel simply shows, one after another.
+*/
+interface Props {
+  tabs: { id: string; title: string; note?: string; text: string }[];
+}
+---
+
+<div class="picker" data-project-picker>
+  <div class="tabs" role="tablist" aria-label="Projects">
+    {Astro.props.tabs.map((tab) => (
+      <a id={`tab-${tab.id}`} data-tone="night" href={`#project-${tab.id}`} role="tab" aria-controls={`project-${tab.id}`}>
+        <span class="title">{tab.title}</span>{tab.note && <small>{tab.note}</small>}
+        <span class="text">{tab.text}</span>
+      </a>
+    ))}
+  </div>
+  <div class="stage"><slot /></div>
+</div>
+
+<style>
+  @import '../../styles/breakpoints.css';
+
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .picker:not([data-ready]) .tabs { display: none; }
+  .picker[data-ready] :global([data-panel]:not([data-selected])) { display: none; }
+
+  .tabs a { display: grid; gap: var(--space-1); padding: var(--space-4) clamp(1.25rem, 3vw, 2.5rem); text-decoration: none; clip-path: var(--corners); transition: translate var(--slow) var(--ease), background-color var(--quick), color var(--quick); }
+  .tabs a:focus-visible { outline-offset: -0.1875rem; }
+  .title { font-family: var(--font-display); font-size: var(--text-md); font-weight: 700; line-height: 1.2; }
+  small::first-letter { text-transform: uppercase; }
+  small { display: block; font-size: var(--text-sm); font-weight: 600; line-height: 1.3; color: var(--color-henry); }
+
+  /* Titles and panels become one list. The script numbers them so each panel follows its title. */
+  @media not (--from-medium) {
+    .picker[data-ready] { display: flex; flex-direction: column; gap: var(--space-2); }
+    .picker[data-ready] :is(.tabs, .stage) { display: contents; }
+    .text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--color-text-soft); font-size: var(--text-sm); line-height: 1.5; }
+    a[aria-selected='true'] { clip-path: none; margin-bottom: calc(-1 * var(--space-2) - 5 * var(--pixel)); padding-bottom: calc(5 * var(--pixel)); }
+    a[aria-selected='true'] .title { font-size: var(--text-xl); }
+    a[aria-selected='true'] .text { display: none; }
+    .picker[data-ready] :global([data-panel-title]) { display: none; }
+    .picker[data-ready] :global([data-panel]) { padding-top: var(--space-1); }
+  }
+
+  @media (--from-medium) {
+    .picker[data-ready] { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 3.2fr); align-items: start; }
+    .stage { position: relative; z-index: var(--layer-content); }
+    .stage > :global([data-panel]) { scroll-margin-top: var(--space-5); }
+    .tabs { position: sticky; top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5) 0; }
+    .tabs a { padding: var(--space-3) var(--space-5) var(--space-3) var(--space-4); translate: 0.75rem 0; }
+    .title { font-weight: 600; color: var(--color-text-soft); }
+    .text { display: none; }
+    .tabs a:hover { translate: 0.25rem 0; }
+    .tabs a:not([aria-selected='true']):hover .title { color: var(--color-text); }
+    .tabs a[aria-selected='true'] { background: var(--color-accent); translate: 0 0; }
+    .tabs a[aria-selected='true'] > * { color: var(--color-page); }
+  }
+</style>

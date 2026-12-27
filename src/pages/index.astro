@@ -1,0 +1,210 @@
+---
+import Block from '../components/Block.astro';
+import Icon from '../components/Icon.astro';
+import ProjectPanel from '../components/ProjectPanel.astro';
+import RichText from '../components/RichText.astro';
+import { about } from '../data/about.ts';
+import { jobs } from '../data/experience.ts';
+import { getProject, homeOrder } from '../data/projects.ts';
+import { resumes } from '../data/resumes.ts';
+import { quickFacts, site } from '../data/site.ts';
+import { skillGroups, skillUses } from '../data/skills.ts';
+import CatClassifier from '../features/cat-classifier/CatClassifier.astro';
+import SleepingHenry from '../features/cats/SleepingHenry.astro';
+import GroundingPreview from '../features/grounding-preview/GroundingPreview.astro';
+import ProjectPicker from '../features/project-picker/ProjectPicker.astro';
+import SkillMap from '../features/skill-map/SkillMap.astro';
+import TripPreview from '../features/trip-preview/TripPreview.astro';
+import WorkTimeline from '../features/work-timeline/WorkTimeline.astro';
+import YarnHills from '../features/yarn-hills/YarnHills.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+
+/** Projects with something to try right in their panel. */
+const previews: Record<string, typeof TripPreview> = { 'travel-coordinator': TripPreview, 'talk-to-robot': GroundingPreview };
+const shown = homeOrder.map((slug) => getProject(slug)!);
+const tabs = shown.map((project) => ({
+  id: project.slug,
+  title: project.title,
+  note: [project.meta.startsWith('Prize winner') && 'Prize winner', project.slug in previews && 'try it here'].filter(Boolean).join(', '),
+  text: project.summary,
+}));
+const places = skillUses.map(({ project, job, note, skills }) => ({
+  title: project ? getProject(project)!.title : job!,
+  href: project ? `#project-${project}` : `#job-${jobs.findIndex(({ title }) => title === job) + 1}`,
+  note,
+  skills,
+}));
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: `${site.url}/`,
+  jobTitle: ['Software Engineer', 'ML Researcher', 'Full-Stack Developer', 'Research Engineer'],
+  sameAs: [site.github, site.linkedin],
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'University of California San Diego' },
+};
+---
+
+<PageLayout title={site.name} description={site.description} path="/">
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
+  {/* Nothing can learn without JavaScript, so its panel and the note about it step aside. */}
+  <noscript slot="head"><style is:inline>#network, .bridge-note { display: none; }</style></noscript>
+
+  <main id="main">
+    <section id="top">
+      <div class="sky">
+        <p class="lead">Hi, I'm Waleed.</p>
+        <h1 class="display">I like figuring out why models get things wrong.</h1>
+        <p class="lead who">I study computer science at UC San Diego and graduate in December 2027.</p>
+        <p class="actions">
+          <a class="button button-solid" href={`mailto:${site.email}`}>Email me</a>
+          <a class="button" id="resume" href={`/assets/resumes/${resumes[0].role}.pdf`} target="_blank" rel="noopener"><Icon name="paper" /><span>Resume<span class="spare"> (PDF)</span></span></a>
+          <a class="button" id="cv" href="/cv.html">CV</a>
+          <a class="button" href={site.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" /><span class="spare">LinkedIn</span></a>
+        </p>
+      </div>
+      <div class="shore">
+        <ul class="quick-facts">
+          {quickFacts.map((fact) => <li><strong>{fact.value}</strong> <span>{fact.label}</span></li>)}
+        </ul>
+        <p class="bridge-note">The lights on the bridge are the scores of a tiny neural network that learns in your browser. The newest hangs by the big tower, and higher is better. <a class="link" href="#network">Go break it.</a></p>
+      </div>
+    </section>
+
+    <Block id="about" title="About">
+      <div class="ledge">
+        <SleepingHenry />
+        <div class="panel hills" data-tone="plum">
+          <YarnHills>
+            <div class="me">
+              <img src="/assets/profile.webp" alt="Waleed Alghaithi in San Diego, 2026" width="419" height="419" loading="lazy" decoding="async" />
+              <div>
+                <p class="lead">{about.lead}</p>
+                <p>{about.text}</p>
+              </div>
+            </div>
+            <dl>
+              {about.facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>
+                    {fact.badge && <img src={fact.badge.src} alt="" width={fact.badge.width} height={fact.badge.height} loading="lazy" decoding="async" />}
+                    {fact.text}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </YarnHills>
+        </div>
+      </div>
+    </Block>
+
+    <Block id="projects" title="Projects">
+      <p class="lead intro">A few things I've worked on, and how they turned out. Two of them you can try right here.</p>
+      <ProjectPicker tabs={tabs}>
+        {shown.map((project) => {
+          const Preview = previews[project.slug];
+          return Preview ? <ProjectPanel project={project}><Preview /></ProjectPanel> : <ProjectPanel project={project} />;
+        })}
+      </ProjectPicker>
+    </Block>
+
+    <div class="panel" id="network" data-tone="night"><CatClassifier /></div>
+
+    <Block id="experience" title="Work">
+      <WorkTimeline jobs={jobs.map((job, i) => ({ id: `job-${i + 1}`, when: job.when, label: job.title }))}>
+        {jobs.map((job, i) => (
+          <li class="panel" id={`job-${i + 1}`} data-tone="night" data-entry>
+            <p class="when">{job.when}</p>
+            <h3>{job.title}</h3>
+            <p class="where">{job.where}</p>
+            <p class="job-text"><RichText text={job.text} /></p>
+            <p class="job-tools">{job.tools}</p>
+          </li>
+        ))}
+      </WorkTimeline>
+    </Block>
+
+    <Block id="skills" title="Toolbox">
+      <div class="panel" data-tone="night"><SkillMap groups={skillGroups} places={places} start="PyTorch" /></div>
+      <div class="panel github" id="activity" data-tone="night">
+        <h3>GitHub</h3>
+        <p>Contributions over the past year.</p>
+        <img src="https://ghchart.rshah.org/5b3fc4/waleedA13" alt="waleedA13's GitHub contribution chart" width="663" height="104" loading="lazy" />
+      </div>
+    </Block>
+  </main>
+  <script>
+    import '../scripts/home.ts';
+  </script>
+</PageLayout>
+
+<style>
+  @import '../styles/breakpoints.css';
+
+  /* The first screen belongs to the bay: words in the sky, facts on the water. */
+  #top { padding-bottom: var(--space-7); }
+  /* On phones this leaves room below for the facts, the cat and her shelf. */
+  .sky { container-type: inline-size; min-height: calc(100svh - 20.5rem); }
+  /* Two lines wherever there is room, so the bridge stays in view. */
+  h1 { margin-top: var(--space-3); font-size: clamp(min(2.875rem, 13.5cqi), 7.4cqi, 7rem); }
+  .who { margin-top: var(--space-3); max-width: none; }
+  .bridge-note a { white-space: nowrap; }
+  /* The cat tree's Resume and CV boards lead here. This makes the page stop at its very top. */
+  #top, #resume, #cv { scroll-margin-top: 100vh; }
+  /* Four buttons in one row on a phone. Screen readers still hear the whole name. */
+  @media (not (--from-small)) or ((--low-phone) and (--short)) { .spare { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  .actions { max-width: none; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-2); margin-top: var(--space-5); }
+  .shore { display: grid; gap: calc(var(--shelf-height) + var(--space-7)) var(--space-7); margin-top: var(--space-5); }
+  /* The scene moves behind these words, so it is dimmed there. */
+  .quick-facts, .bridge-note { width: fit-content; margin-left: calc(-1 * var(--space-3)); padding: var(--space-2) var(--space-3); background: color-mix(in srgb, var(--art-sky) 78%, transparent); clip-path: var(--corners); }
+  /* Big numbers in one column, what they count in the other. */
+  .quick-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-3); font-size: var(--text-md); line-height: 1.25; }
+  .quick-facts li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; }
+  .quick-facts strong { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; line-height: 1.15; }
+  /* On phones Nami waits at the right end of the shelf, and the words leave her a lane. */
+  @media not (--tree-fits) { .bridge-note { max-width: min(34rem, 100% - 0.5 * var(--cat-width)); } }
+  @media (--low-phone) { .quick-facts { max-width: calc(100% - 0.4 * var(--cat-width)); font-size: var(--text-base); } }
+
+  #network { margin-top: var(--space-section); }
+  .intro { max-width: var(--reading-width); margin-bottom: var(--space-6); }
+
+  .when { color: var(--color-accent); font-weight: 700; }
+  li h3 { font-size: var(--text-xl); margin-top: var(--space-1); }
+  .where, .job-tools { color: var(--color-text-faint); font-size: var(--text-sm); }
+  .where { font-size: var(--text-base); }
+  .job-text { color: var(--color-text-soft); margin: var(--space-4) 0 var(--space-3); }
+
+  .ledge { position: relative; }
+  .hills { padding: 0; }
+  .me { display: grid; gap: var(--space-5); }
+  .me img { width: 12rem; clip-path: var(--corners-large); }
+  .me p + p { margin-top: var(--space-4); }
+  dl { display: grid; gap: var(--space-5) var(--space-6); margin-top: var(--space-6); }
+  dt { font-family: var(--font-display); font-weight: 700; font-size: var(--text-md); }
+  dd { color: var(--color-text-soft); }
+  dd:has(img) { display: flex; align-items: center; gap: var(--space-3); }
+  dd img { width: 2.75rem; }
+
+  .github { margin-top: var(--space-4); }
+  .github h3 { font-size: var(--text-xl); }
+  .github img { width: 100%; margin-top: var(--space-4); }
+  /* The chart only comes in light colors, so at night they are flipped. */
+  :global([data-theme='dark']) .github img { filter: invert(1) hue-rotate(180deg) saturate(0.8); }
+
+  @media (--from-medium) {
+    #top { min-height: calc(100svh - var(--page-top)); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-5); padding-bottom: calc(var(--shelf-height) + var(--space-5)); }
+    .sky { min-height: 0; }
+    .actions, .who { margin-top: var(--space-4); }
+    .shore { grid-template-columns: minmax(0, max-content) minmax(0, 26rem); justify-content: space-between; align-items: end; padding-right: calc(0.8 * var(--cat-width)); }
+  }
+  @media (--tree-fits) { #top { padding-bottom: var(--space-6); } .shore { padding-right: 0; } }
+  @media (--short) { h1 { font-size: clamp(2.25rem, 5.2cqi, 4.5rem); } .who { font-size: var(--text-md); } .actions { margin-top: var(--space-4); } .sky { min-height: 0; } }
+  /* A phone on its side: the buttons should still make it onto the first screen. */
+  @media (--low-phone) and (--short) { h1, .who { margin-top: var(--space-2); } .actions { margin-top: var(--space-3); } }
+  @media (--from-small) {
+    .me { grid-template-columns: 12rem minmax(0, 1fr); }
+    dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

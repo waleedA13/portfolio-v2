@@ -1,0 +1,108 @@
+---
+import { FIRST_LAYER, NEURONS } from './network.ts';
+
+const SCORES_SHOWN = 36;
+
+// The dots cover the whole panel. They make room for anything marked data-quiet.
+---
+
+<div class="classifier" data-cat-classifier>
+  <canvas
+    class="field"
+    data-field
+    tabindex="0"
+    role="application"
+    aria-label="Field of paw prints. Use the arrow keys to move and Enter to add a print."></canvas>
+
+  <div class="layout">
+    <div class="stage" data-stage></div>
+    <div class="side">
+      <h2 data-quiet>Teach a tiny network to tell my cats apart</h2>
+      <p class="hint" data-quiet>Tap or click the field to add a paw print. The prints are made up, the learning is real.</p>
+      <p class="readout" data-quiet><span data-status>Waking up.</span> <span data-guess></span></p>
+      <p class="sr-only" role="status" data-spoken></p>
+      <div data-quiet>
+        <div class="scores" aria-hidden="true" data-scores>{Array.from({ length: SCORES_SHOWN }, () => <i></i>)}</div>
+        <p class="hint">How well it did, newest on the left. The same lights hang on the bridge.</p>
+      </div>
+
+      <div class="controls">
+        <fieldset>
+          <legend class="sr-only">Whose print?</legend>
+          <label class="nami"><input type="radio" name="brush" value="nami" checked />Nami</label>
+          <label class="henry"><input type="radio" name="brush" value="henry" />Henry</label>
+        </fieldset>
+        <fieldset>
+          <legend class="sr-only">Pattern</legend>
+          <label><input type="radio" name="dataset" value="easy" />Two naps</label>
+          <label><input type="radio" name="dataset" value="rings" />Zoomies</label>
+          <label><input type="radio" name="dataset" value="yarn" checked />Yarn ball</label>
+        </fieldset>
+        <button class="button button-solid" type="button" data-train>Pause</button>
+        <button class="button" type="button" data-start-over>Start over</button>
+      </div>
+
+      <p class="hint" id="neurons-label" data-quiet>{FIRST_LAYER} neurons read the field, then these {NEURONS} vote on every guess. Switch a few off and see what breaks.</p>
+      <div class="neurons" role="group" aria-labelledby="neurons-label">
+        {Array.from({ length: NEURONS }, (_, n) => (
+          <button type="button" role="switch" aria-checked="true" aria-label={`Neuron ${n + 1}`} data-neuron><canvas></canvas></button>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @import '../../styles/breakpoints.css';
+
+  .field { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+  .field[data-aiming] { cursor: none; }
+  .field:focus-visible { outline-offset: -0.375rem; }
+
+  /* Clicks fall through to the field, except on things that are themselves clickable. */
+  .layout { position: relative; display: grid; gap: var(--space-5); pointer-events: none; }
+  .layout :global(:is(button, label, input)) { pointer-events: auto; }
+  .side { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-content: center; }
+  [data-quiet] { width: fit-content; }
+
+  h2 { font-size: var(--text-xl); }
+  .hint { color: var(--color-text-soft); font-size: var(--text-sm); }
+  .stage { aspect-ratio: 1; }
+  .readout { min-width: min(100%, 19rem); min-height: 1.65em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  [data-guess] { color: var(--color-text-soft); font-weight: 400; }
+
+  /* Each column is one string of lights. The dim ones show how high it could have gone. The oldest are left out if they don't fit. */
+  .scores { display: grid; grid-template: 100% / repeat(auto-fill, var(--pixel)); grid-auto-rows: 0; gap: 0 calc(2 * var(--pixel)); height: calc(18 * var(--pixel)); margin-bottom: var(--space-2); overflow: hidden; }
+  .scores i { position: relative; width: var(--pixel); }
+  .scores i::before, .scores i::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(to top, var(--color-nami) 0 calc(2 * var(--pixel)), transparent 0 calc(3 * var(--pixel))); }
+  .scores i::before { opacity: 0.25; }
+  .scores i::after { clip-path: inset(calc((1 - var(--score, 0)) * 100%) 0 0); }
+
+  .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  /* A choice is a tray of keys, and the chosen key is the one pressed down and lit. */
+  fieldset { border: 0; display: flex; min-width: 0; background: var(--color-surface); clip-path: var(--corners); }
+  label { display: inline-flex; align-items: center; min-height: var(--tap-size); padding: 0 var(--space-3); font-size: var(--text-sm); font-weight: 700; cursor: pointer; transition: background-color var(--quick), color var(--quick); }
+  label:hover { background: var(--color-rule); }
+  label input { position: absolute; opacity: 0; pointer-events: none; }
+  label:has(:checked) { background: var(--color-text); color: var(--color-page); }
+  label.nami:has(:checked) { background: var(--color-nami); }
+  label.henry:has(:checked) { background: var(--color-henry); }
+  label:has(:focus-visible) { outline: 0.1875rem solid var(--color-henry); outline-offset: -0.1875rem; }
+  [data-train] { min-width: 6rem; }
+
+  .neurons { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+  .neurons button { position: relative; padding: 0; background: var(--color-surface); border: 0; clip-path: var(--corners); cursor: pointer; }
+  .neurons button:focus-visible { outline-offset: -0.1875rem; }
+  .neurons canvas { display: block; width: 100%; aspect-ratio: 20 / 13; image-rendering: pixelated; }
+  /* The bar grows with how hard this neuron pushes the guess under the cursor. */
+  .neurons button::after { content: ''; position: absolute; inset: auto 0 0; height: 0.25rem; background: var(--color-nami); transform: scaleX(var(--vote, 0)); }
+  .neurons button[data-votes='henry']::after { background: var(--color-henry); }
+  .neurons button[aria-checked='false'] canvas { opacity: 0; }
+  .neurons button[aria-checked='false']::before { content: 'off'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-text-faint); font-size: var(--text-sm); }
+
+  @media (--from-small) { .stage { aspect-ratio: 5 / 3; } }
+  @media (--from-large) {
+    .layout { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: var(--space-7); }
+    .stage { aspect-ratio: auto; min-height: 30rem; }
+  }
+</style>

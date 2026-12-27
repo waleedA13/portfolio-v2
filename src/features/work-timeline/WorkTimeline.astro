@@ -1,0 +1,49 @@
+---
+/*
+  Jobs on the right, a to-scale calendar on the left with the newest month on top. Each entry in
+  the slot needs data-entry and the id given in `jobs`.
+*/
+import { assignLanes, parseSpan } from './span.ts';
+
+interface Props {
+  jobs: { id: string; when: string; label: string }[];
+}
+
+const spans = Astro.props.jobs.map((job) => parseSpan(job.when, new Date()));
+const lanes = assignLanes(spans);
+const newest = Math.max(...spans.map((span) => span.end));
+const oldest = Math.floor(Math.min(...spans.map((span) => span.start)) / 12) * 12;
+const share = (months: number) => `${((months / (newest - oldest)) * 100).toFixed(2)}%`;
+const years = Array.from({ length: Math.ceil((newest - oldest) / 12) }, (_, i) => oldest / 12 + i);
+---
+
+<div class="timeline" data-work-timeline>
+  <div class="calendar" aria-hidden="true">
+    {years.map((year) => <span class="year" style={`top: ${share(newest - year * 12)}`}>{year}</span>)}
+    {Astro.props.jobs.map((job, i) => (
+      <a
+        href={`#${job.id}`}
+        tabindex="-1"
+        title={job.label}
+        style={`top: ${share(newest - spans[i].end)}; height: ${share(spans[i].end - spans[i].start)}; --lane: ${lanes[i]}`}></a>
+    ))}
+  </div>
+  <ol><slot /></ol>
+</div>
+
+<style>
+  @import '../../styles/breakpoints.css';
+
+  .calendar { display: none; }
+  ol { display: grid; gap: var(--space-4); }
+
+  @media (--from-medium) {
+    .timeline { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+    .calendar { display: block; position: sticky; top: 12vh; height: 76vh; max-height: 44rem; }
+    /* The line under each label is the first day of that year. */
+    .year { position: absolute; left: 0; right: 0; translate: 0 -100%; padding-bottom: 0.1rem; border-bottom: 0.125rem solid var(--color-text); font-family: var(--font-display); font-weight: 700; line-height: 1.1; }
+    .calendar a { position: absolute; left: calc(3.75rem + var(--lane) * 1.75rem); width: 1.375rem; background: var(--color-control); border: var(--pixel) solid var(--color-page); clip-path: var(--corners); transition: background-color var(--quick), scale var(--slow) var(--ease); }
+    .calendar a:hover { background: var(--color-accent); }
+    .calendar a[data-current] { background: var(--color-henry); scale: 1.25 1; }
+  }
+</style>

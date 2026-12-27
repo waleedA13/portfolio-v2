@@ -1,0 +1,71 @@
+---
+import { DEFAULT_BUFFER_HOURS, dropReason, sampleFlights, sampleHotels } from './trip-rules.ts';
+import { clockTime, DAY, describeTrip, hoursText, share } from './trip-view.ts';
+
+const trip = describeTrip(DEFAULT_BUFFER_HOURS);
+---
+
+<div data-trip-preview>
+  <div class="chart">
+    <p class="group">Flights, from landing until you reach the hotel</p>
+    {sampleFlights.map((flight) => (
+      <div
+        class="row"
+        data-name={flight.name}
+        data-lands={flight.lands}
+        data-picked={flight.name === trip.flight}
+        style={`--start: ${share(flight.lands)}%; --length: ${share(flight.lands + DEFAULT_BUFFER_HOURS) - share(flight.lands)}%`}
+      >
+        <span>{flight.name}<small>{clockTime(flight.lands)}</small></span>
+        <span class="track"><i class="flight"></i></span>
+        <span class="price">${flight.price}</span>
+      </div>
+    ))}
+    <p class="group">Hotels, from when check-in opens</p>
+    {sampleHotels.map((hotel) => {
+      const dropped = dropReason(hotel);
+      return (
+        <div
+          class:list={['row', { dropped }]}
+          data-name={hotel.name}
+          data-picked={hotel.name === trip.hotel}
+          style={`--start: ${share(hotel.checkIn)}%; --length: ${100 - share(hotel.checkIn)}%`}
+        >
+          <span>{hotel.name}<small>{dropped ? `dropped, ${dropped}` : clockTime(hotel.checkIn)}</small></span>
+          <span class="track"><i></i></span>
+          <span class="price">${hotel.price}</span>
+        </div>
+      );
+    })}
+  </div>
+  <label for="trip-buffer">Time to get from the plane to the hotel: <strong data-buffer>{hoursText(DEFAULT_BUFFER_HOURS)}</strong></label>
+  <input id="trip-buffer" type="range" min="0" max="6" step="0.5" value={DEFAULT_BUFFER_HOURS} />
+  <p class="result" role="status" data-result>{trip.text}</p>
+  <p class="note">Made-up flights and hotels, {clockTime(DAY.from)} to midnight. The filters, the timing rule and the 2-hour default are the project's.</p>
+</div>
+
+<style>
+  .chart { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); }
+  .group { font-size: var(--text-sm); color: var(--color-text-faint); }
+  .group:not(:first-child) { margin-top: var(--space-3); }
+  .row { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 2.75rem; gap: var(--space-3); align-items: center; font-size: var(--text-sm); line-height: 1.3; min-height: 2.25rem; color: var(--color-text-soft); }
+  .row small { display: block; font-size: var(--text-xs); color: var(--color-text-faint); }
+  .price { text-align: right; font-variant-numeric: tabular-nums; }
+  .track { position: relative; height: 0.75rem; background: var(--color-surface); clip-path: var(--corners); }
+  .track i { position: absolute; inset: 0 auto 0 var(--start); width: var(--length); min-width: 0.1875rem; background: var(--color-control); transition: width var(--quick), background-color var(--quick); }
+  .row[data-picked] { color: var(--color-text); font-weight: 600; }
+  .row[data-picked] i { background: var(--color-nami); }
+  .row[data-picked] .flight { background: var(--color-henry); }
+  .dropped > span:first-child { text-decoration: line-through; text-decoration-color: var(--color-control); }
+  .dropped small { text-decoration: none; display: inline-block; }
+  .dropped i { opacity: 0.35; }
+
+  label { display: block; }
+  input { appearance: none; width: 100%; height: var(--tap-size); background: none; cursor: pointer; }
+  input::-webkit-slider-runnable-track { height: 0.5rem; background: var(--color-control); }
+  input::-moz-range-track { height: 0.5rem; background: var(--color-control); }
+  input::-webkit-slider-thumb { appearance: none; width: 1.5rem; height: 1.5rem; margin-top: -0.5rem; background: var(--color-text); clip-path: var(--corners); }
+  input::-moz-range-thumb { width: 1.5rem; height: 1.5rem; border: 0; background: var(--color-text); clip-path: var(--corners); }
+  .result { min-height: 3.2em; line-height: 1.6; }
+  .note { margin-top: var(--space-2); color: var(--color-text-faint); font-size: var(--text-sm); }
+</style>

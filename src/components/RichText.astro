@@ -1,0 +1,9 @@
+---
+import { richTextToHtml } from './rich-text.ts';
+
+interface Props {
+  text: string;
+}
+---
+
+<Fragment set:html={richTextToHtml(Astro.props.text)} />

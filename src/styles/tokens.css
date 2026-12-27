@@ -1,0 +1,232 @@
+/*
+  Every color, size, layer and duration on the site is named here. Dark is the default.
+
+  Behind everything is a pixel drawing of the bay (the --art colors). It is mostly black, and
+  purple is kept for light. Panels sit on top of it in one of three tones: night, plum or
+  carpet. A panel sets data-tone, and everything inside it picks up that tone's colors.
+*/
+@import './breakpoints.css';
+
+:root {
+  --color-plate: #ffffff;
+  --color-ink: #140d24;
+  /* The green of Nami's eyes. */
+  --color-cat-eye: #a8e6a1;
+  --color-cat-eye-shade: #6fb673;
+  /* The main button, in both themes. */
+  --color-action: #f0b35a;
+  /* The rope on the cat tree. */
+  --color-rope: #c9a873;
+  --color-rope-shade: #8a6a3d;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: clamp(1.25rem, 1.16rem + 0.4vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.32rem + 0.8vw, 2rem);
+  --text-2xl: clamp(2.5rem, 1.8rem + 2.6vw, 4.25rem);
+  --text-3xl: clamp(3.25rem, 2rem + 5vw, 7rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-section: clamp(6rem, 26vh, 16rem);
+  --gutter: max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-left), env(safe-area-inset-right));
+
+  --page-width: 82rem;
+  --reading-width: 44rem;
+  --line-length: 34em;
+  --tree-width: 11rem;
+  /* Kept free on both sides of the page, so what you read sits in the middle of the screen. */
+  --side-room: calc(var(--tree-width) + var(--space-6));
+  --page-top: calc(var(--tap-size) + var(--space-7));
+  --shelf-height: 3.25rem;
+  --tap-size: 2.75rem;
+
+  /* One pixel of the painting. The scene sets --art-pixel once it knows its size. */
+  --pixel: calc(var(--art-pixel, 3) * 1px);
+  --press-depth: calc(2 * var(--pixel));
+  /* Shapes cut the way the painting would draw them. */
+  --corners: polygon(
+    0 var(--pixel), var(--pixel) var(--pixel), var(--pixel) 0,
+    calc(100% - var(--pixel)) 0, calc(100% - var(--pixel)) var(--pixel), 100% var(--pixel),
+    100% calc(100% - var(--pixel)), calc(100% - var(--pixel)) calc(100% - var(--pixel)), calc(100% - var(--pixel)) 100%,
+    var(--pixel) 100%, var(--pixel) calc(100% - var(--pixel)), 0 calc(100% - var(--pixel))
+  );
+  --corners-large: polygon(
+    0 calc(4 * var(--pixel)), var(--pixel) calc(4 * var(--pixel)), var(--pixel) calc(2 * var(--pixel)), calc(2 * var(--pixel)) calc(2 * var(--pixel)), calc(2 * var(--pixel)) var(--pixel), calc(4 * var(--pixel)) var(--pixel), calc(4 * var(--pixel)) 0,
+    calc(100% - 4 * var(--pixel)) 0, calc(100% - 4 * var(--pixel)) var(--pixel), calc(100% - 2 * var(--pixel)) var(--pixel), calc(100% - 2 * var(--pixel)) calc(2 * var(--pixel)), calc(100% - var(--pixel)) calc(2 * var(--pixel)), calc(100% - var(--pixel)) calc(4 * var(--pixel)), 100% calc(4 * var(--pixel)),
+    100% calc(100% - 4 * var(--pixel)), calc(100% - var(--pixel)) calc(100% - 4 * var(--pixel)), calc(100% - var(--pixel)) calc(100% - 2 * var(--pixel)), calc(100% - 2 * var(--pixel)) calc(100% - 2 * var(--pixel)), calc(100% - 2 * var(--pixel)) calc(100% - var(--pixel)), calc(100% - 4 * var(--pixel)) calc(100% - var(--pixel)), calc(100% - 4 * var(--pixel)) 100%,
+    calc(4 * var(--pixel)) 100%, calc(4 * var(--pixel)) calc(100% - var(--pixel)), calc(2 * var(--pixel)) calc(100% - var(--pixel)), calc(2 * var(--pixel)) calc(100% - 2 * var(--pixel)), var(--pixel) calc(100% - 2 * var(--pixel)), var(--pixel) calc(100% - 4 * var(--pixel)), 0 calc(100% - 4 * var(--pixel))
+  );
+  /* A left ear, six pixels wide and four tall. */
+  --ear: polygon(0 100%, 0 50%, 16.667% 50%, 16.667% 0, 33.333% 0, 33.333% 25%, 50% 25%, 50% 50%, 66.667% 50%, 66.667% 75%, 83.333% 75%, 83.333% 100%);
+
+  --layer-scene: -1;
+  --layer-content: 1;
+  --layer-tree: 20;
+  --layer-cat: 30;
+  --layer-skip-link: 100;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --quick: 160ms;
+  --slow: 350ms;
+
+  --cat-width: 5.5rem;
+
+  @media (--short) { --shelf-height: 2.75rem; --page-top: calc(var(--tap-size) + var(--space-5)); }
+  /* The boards get closer together in a low window, so the cat gets smaller too. */
+  @media (--tree-fits) { --cat-width: clamp(4.25rem, 11vh, 7rem); --page-top: var(--space-6); }
+  @media (--from-wide) { --page-width: 96rem; }
+}
+
+:root {
+  --art-sky: #07060c;
+  --art-haze: #0d0a16;
+  --art-glow: #171126;
+  --art-dawn: #2a1d45;
+  --art-hill: #110d1c;
+  --art-far: #1d172d;
+  --art-middle: #262038;
+  --art-near: #0b0912;
+  --art-edge: #3e3557;
+  --art-fog: #353049;
+  --art-fog-lit: #4e4866;
+  --art-steel: #2f2940;
+  --art-steel-lit: #5b526f;
+  --art-water: #08070e;
+  --art-ripple: #191427;
+  --art-light-dim: #3f2b61;
+  --art-light: #9064c4;
+  --art-light-peak: #d9c2f7;
+  --art-lamp: #efdfbd;
+  --art-warm: #d99a4e;
+  --art-warning: #c4495c;
+  /* The focus ring on things that stand straight on the scene. */
+  --color-ring: #f0b35a;
+}
+
+/* The same view on a foggy morning. */
+:root[data-theme='light'] {
+  --art-sky: #dfdbea;
+  --art-haze: #e9e6f1;
+  --art-glow: #f3f0f7;
+  --art-dawn: #fbeadb;
+  --art-hill: #cdc6dc;
+  --art-far: #bdb5cf;
+  --art-middle: #aaa1bf;
+  --art-near: #9b91b2;
+  --art-edge: #d8d2e4;
+  --art-fog: #f1edf6;
+  --art-fog-lit: #fffdff;
+  --art-steel: #90869f;
+  --art-steel-lit: #b2a9bf;
+  --art-water: #cfc9dd;
+  --art-ripple: #e4e0ed;
+  --art-light-dim: #b3a3cf;
+  --art-light: #a37fd3;
+  --art-light-peak: #f7f1ff;
+  --art-lamp: #fff6e4;
+  --art-warm: #f1c58a;
+  --art-warning: #d76b7c;
+  --color-ring: #8a4b00;
+}
+
+:root,
+[data-tone='night'] {
+  color-scheme: dark;
+  --color-page: #0f0c18;
+  --color-surface: #221c33;
+  --color-text: #f5f1fa;
+  --color-text-soft: #cfc8dc;
+  --color-text-faint: #a69db8;
+  --color-rule: #2f2843;
+  --color-control: #7d7296;
+  --color-edge: #000000;
+  --color-nami: #b795f0;
+  --color-henry: #f0b35a;
+  --color-accent: var(--color-nami);
+}
+
+[data-tone='plum'] {
+  --color-page: #1d1433;
+  --color-surface: #30234f;
+  --color-text: #f7f2ff;
+  --color-text-soft: #d9cfec;
+  --color-text-faint: #b5a8d0;
+  --color-rule: #392a5e;
+  /* The lowest and highest ground on the hills. */
+  --color-low: #0f0a1c;
+  --color-high: #43326c;
+  --color-control: #8b7bb0;
+  --color-edge: #08050f;
+  --color-nami: #c4a6f7;
+  --color-henry: #f3ba66;
+  --color-accent: var(--color-nami);
+}
+
+[data-tone='carpet'] {
+  color-scheme: light;
+  --color-page: #e6dccb;
+  --color-surface: #f4ecde;
+  --color-text: #140d24;
+  --color-text-soft: #3a3048;
+  --color-text-faint: #51465f;
+  --color-rule: #cbbda6;
+  --color-control: #7d6f5c;
+  --color-edge: #9c8a6e;
+  --color-nami: #5a2fa8;
+  --color-henry: #7a4300;
+  --color-accent: var(--color-nami);
+}
+
+:root[data-theme='light'],
+[data-theme='light'] [data-tone='night'] {
+  color-scheme: light;
+  --color-page: #fdfcff;
+  --color-surface: #eeeaf5;
+  --color-text: #140d24;
+  --color-text-soft: #403652;
+  --color-text-faint: #5c5170;
+  --color-rule: #ddd6e9;
+  --color-control: #81769a;
+  --color-edge: #b9adcf;
+  --color-nami: #6a35bd;
+  --color-henry: #8a4b00;
+  --color-accent: var(--color-nami);
+}
+
+[data-theme='light'] [data-tone='plum'] {
+  --color-page: #e4daf6;
+  --color-surface: #d4c6ee;
+  --color-text: #140d24;
+  --color-text-soft: #3a2d57;
+  --color-text-faint: #4c3e6b;
+  --color-rule: #c8b7e8;
+  --color-low: #cdbce9;
+  --color-high: #f4eefc;
+  --color-control: #74629b;
+  --color-edge: #a28cce;
+  --color-nami: #5226a0;
+  --color-henry: #753e00;
+  --color-accent: var(--color-nami);
+}
+
+[data-theme='light'] [data-tone='carpet'] {
+  --color-page: #efe6d7;
+  --color-surface: #fbf5ea;
+  --color-text: #140d24;
+  --color-text-soft: #3a3048;
+  --color-text-faint: #51465f;
+  --color-rule: #d5c8b2;
+  --color-control: #7d6f5c;
+  --color-edge: #b09c7e;
+  --color-nami: #5a2fa8;
+  --color-henry: #7a4300;
+  --color-accent: var(--color-nami);
+}

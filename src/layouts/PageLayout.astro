@@ -1,0 +1,87 @@
+---
+import { Font } from 'astro:assets';
+import Contact from '../components/Contact.astro';
+import MotionToggle from '../components/MotionToggle.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { navLinks, site, type NavKey } from '../data/site.ts';
+import BayScene from '../features/bay-scene/BayScene.astro';
+import CatTree from '../features/cats/CatTree.astro';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Address of the page, such as "/resumes.html". */
+  path: string;
+  /** Title shown when the page is shared. Defaults to the page title. */
+  shareTitle?: string;
+  type?: 'website' | 'article';
+  current?: NavKey;
+}
+
+const { title, description, path, shareTitle = title, type = 'website', current } = Astro.props;
+const url = site.url + path;
+const shareImage = site.url + site.shareImage;
+const icon =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23bba4ff'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='19' font-weight='800' fill='%23261650' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E";
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={shareImage} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href={icon} />
+    {/* Runs before first paint, so a saved light theme never flashes dark. */}
+    <script is:inline>
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {}
+    </script>
+    <Font cssVariable="--font-display" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-sans" preload={[{ subset: 'latin' }]} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <BayScene />
+    <CatTree name={site.name} links={navLinks} current={current}><ThemeToggle slot="base" /><MotionToggle slot="base" /></CatTree>
+    <div class="page">
+      <slot />
+      <Contact />
+    </div>
+    <script>
+      import '../scripts/site-chrome.ts';
+    </script>
+  </body>
+</html>
+
+<style>
+  @import '../styles/breakpoints.css';
+
+  .page { max-width: var(--page-width); margin: 0 auto; padding: var(--page-top) var(--gutter) calc(var(--shelf-height) + var(--space-6) + env(safe-area-inset-bottom)); }
+  @media (--tree-fits) { .page { max-width: min(var(--page-width), 100% - 2 * var(--side-room)); padding-inline: 0; padding-bottom: var(--space-5); } }
+
+  .skip-link {
+    position: absolute;
+    left: var(--gutter);
+    top: -5rem;
+    z-index: var(--layer-skip-link);
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-text);
+    color: var(--color-page);
+    text-decoration: none;
+  }
+  .skip-link:focus { top: var(--space-3); }
+</style>
