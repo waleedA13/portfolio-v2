@@ -1,9 +1,11 @@
 @import '../../styles/breakpoints.css';
 
+/* On a phone the cat hangs on the bottom of the window, like the shelf it walks on, so the two move as one when the browser's bars slide away. */
 .cat {
+  --shelf-top: calc(var(--shelf-height) + env(safe-area-inset-bottom) - 1px);
   position: fixed;
   left: 0;
-  top: 0;
+  bottom: var(--shelf-top);
   z-index: calc(var(--layer-tree) - 1);
   width: var(--cat-width);
   aspect-ratio: 4 / 3;
@@ -11,10 +13,10 @@
   border: 0;
   background: 0 0 no-repeat;
   cursor: pointer;
-  transition: top var(--slow) var(--ease), visibility var(--slow);
+  transition: bottom var(--slow) var(--ease), visibility var(--slow);
 }
 /* On a phone there are words right above the shelf, so the cat ducks behind it while you read. */
-.cat[data-hiding] { top: var(--cat-width); visibility: hidden; }
+.cat[data-hiding] { bottom: calc(var(--shelf-top) - var(--cat-width)); visibility: hidden; }
 
 .cat-says {
   position: absolute;
@@ -37,6 +39,5 @@
 .cat-says[data-side='left'] { right: 82%; }
 
 @media (--tree-fits) {
-  .cat { z-index: var(--layer-cat); }
-  .cat[data-hiding] { top: 0; visibility: visible; }
+  .cat, .cat[data-hiding] { --cat-foot: 100%; z-index: var(--layer-cat); top: 0; bottom: auto; visibility: visible; }
 }

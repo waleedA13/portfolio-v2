@@ -28,7 +28,7 @@ export class Cat {
   readonly element: HTMLButtonElement;
   readonly definition: CatDefinition;
   facing: Facing = 'right';
-  /** The spot between its paws, in pixels from the top left of the window. */
+  /** The spot between its paws, in pixels from the top left of the window. On a phone's shelf, y is 0. */
   x = 0;
   y = 0;
 
@@ -57,7 +57,7 @@ export class Cat {
     this.x = x;
     this.y = y;
     // Whole pixels keep the drawing sharp.
-    this.element.style.translate = `calc(${Math.round(x)}px - 50%) calc(${Math.round(y)}px - 100%)`;
+    this.element.style.translate = `calc(${Math.round(x)}px - 50%) calc(${Math.round(y)}px - var(--cat-foot, 0%))`;
   }
 
   /**
