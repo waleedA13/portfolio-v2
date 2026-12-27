@@ -6,7 +6,6 @@ import { createWatchingEyes } from '../features/watching-eyes/watching-eyes.ts';
 import { createAnimationClock } from '../lib/animation-clock.ts';
 import { preferences } from '../lib/preferences.ts';
 import { watchSections } from './sections.ts';
-import { createTopSigns } from './top-signs.ts';
 
 const find = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 /** True when nothing should move on its own. */
@@ -40,17 +39,6 @@ const start = treeElement.querySelector<HTMLElement>('[aria-current]')?.dataset.
 export const cat = createCatTree(treeElement, { cat: nami, clock, still: isStill(), start });
 
 createWatchingEyes(find('[data-watching-eyes]'));
-
-// On phones the name and the switches leave while you scroll down and come back when you scroll up.
-const signsScrolled = createTopSigns((away) => (treeElement.dataset.signs = away ? 'away' : 'here'));
-const onScroll = () => {
-  // Phones let you pull a page past its ends, and that isn't scrolling.
-  const end = document.documentElement.scrollHeight - window.innerHeight;
-  signsScrolled(Math.max(0, Math.min(end, window.scrollY)));
-};
-treeElement.dataset.signs = 'here';
-window.addEventListener('scroll', onScroll, { passive: true });
-onScroll();
 
 const themeToggle = find('[data-theme-toggle]');
 themeToggle.addEventListener('click', () => preferences.setTheme(preferences.theme === 'dark' ? 'light' : 'dark'));

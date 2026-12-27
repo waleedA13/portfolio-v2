@@ -26,7 +26,7 @@ Each bridge cable is one score from the network, newest next to the nearest towe
 
 ### The cat tree (`features/cats`)
 
-From 1200px wide the tree stands on the left, with the same amount of room kept free on the right, so the page is in the middle of the screen. Below that, on tablets and phones, it's a shelf along the bottom. The name and the switches sit at the top, slide away while you scroll down and come back when you scroll up. Nami waits at its right end on the first screen. When the current board changes she walks along the shelf to it, and sits there for a moment. On the first screen she stays as long as she covers no words. Everywhere else she ducks behind the shelf. Clicking her makes her talk, unless there's a link under her, which gets the click instead.
+From 1200px wide the tree stands on the left, with the same amount of room kept free on the right, so the page is in the middle of the screen. Below that, on tablets and phones, it's a shelf along the bottom. The name and the switches stay at the top of the screen, so there is always a way back up. Nami waits at its right end on the first screen. When the current board changes she walks along the shelf to it, and sits there for a moment. On the first screen she stays as long as she covers no words. Everywhere else she ducks behind the shelf. Clicking her makes her talk, unless there's a link under her, which gets the click instead.
 
 Henry sleeps on top of the About panel. Pet him and he opens his eyes.
 
