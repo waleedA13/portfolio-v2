@@ -6,7 +6,6 @@ import RichText from '../components/RichText.astro';
 import { about } from '../data/about.ts';
 import { jobs } from '../data/experience.ts';
 import { getProject, homeOrder } from '../data/projects.ts';
-import { resumes } from '../data/resumes.ts';
 import { quickFacts, site } from '../data/site.ts';
 import { skillGroups, skillUses } from '../data/skills.ts';
 import CatClassifier from '../features/cat-classifier/CatClassifier.astro';
@@ -59,7 +58,7 @@ const person = {
         <p class="lead who">I study computer science at UC San Diego and graduate in December 2027.</p>
         <p class="actions">
           <a class="button button-solid" href={`mailto:${site.email}`}>Email me</a>
-          <a class="button" id="resume" href={`/assets/resumes/${resumes[0].role}.pdf`} target="_blank" rel="noopener"><Icon name="paper" /><span>Resume<span class="spare"> (PDF)</span></span></a>
+          <a class="button" id="resume" href="/resumes.html"><Icon name="paper" />Resume</a>
           <a class="button" id="cv" href="/cv.html">CV</a>
           <a class="button" href={site.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" /><span class="spare">LinkedIn</span></a>
         </p>

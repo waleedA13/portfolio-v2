@@ -1,4 +1,4 @@
-/** The first one is what the Resume button on the home page opens. */
+/** One resume for each position. The first one is where to start if unsure. */
 export const resumes = [
   {
     role: "machine-learning-engineer",
@@ -10,7 +10,7 @@ export const resumes = [
   },
   {
     role: "ml-systems-engineer",
-    title: "ML Systems and Edge AI",
+    title: "ML Systems Engineer",
     summary: "For ML systems and edge AI roles: MoE expert routing and weight prefetching, GPU experiments on A100s, and on-device models on a Raspberry Pi.",
     context: "Leads with MoE weight prefetching, the McNair study on A100s, and edge deployment at Berkeley Lab",
     skills: ["PyTorch", "Mixture-of-Experts", "A100 GPUs", "Raspberry Pi", "Embedded Linux"],
@@ -26,7 +26,7 @@ export const resumes = [
   },
   {
     role: "full-stack-ai-engineer",
-    title: "Full-Stack and AI Applications",
+    title: "Full-Stack AI Engineer",
     summary: "For full-stack and AI product roles: evidence-ranked search with Gemini, letter extraction with guardrails, and a multi-agent trip planner.",
     context: "Leads with TheraCheck, Coverage Keeper, Bayt Qareeb, and the travel coordinator",
     skills: ["Next.js", "Claude API", "Gemini", "LangGraph", "Vercel"],

@@ -10,7 +10,7 @@ The site is a cat tree standing in front of the bay at night. The menu is the tr
 
 - **Mostly black.** Purple is kept for light: bridge cables, links, the chosen tab. Amber is for the main button and Henry.
 - **The background is a drawing, not a color.** The first and last screens belong to it. Between them, words sit on dark panels so they stay readable.
-- **About me, then projects.** The first screen says who I am and has the resume and CV buttons. Resume and CV sit at the top of the cat tree and lead there: Nami jumps to that board, and the button gets a little lighter with its ears up. About is next, then projects, prize winners marked. The things to play with come after or inside them.
+- **About me, then projects.** The first screen says who I am and has the resume and CV buttons. Resume and CV sit at the top of the cat tree and lead there: Nami jumps to that board, and the button gets a little lighter with its ears up. The Resume button opens the resumes page, with one resume for each of four positions. About is next, then projects, prize winners marked. The things to play with come after or inside them.
 - **Drawn on one grid.** Buttons, panels, the hills and the eyes use the same pixel size as the background (`--pixel`). The two cats are illustrated, so they stand out from it.
 - **An effect has to mean something.** The bridge lights are the network's real scores. The yarn follows real downhill steps. If something is made up, or a demo ignored part of what you typed, the page says so.
 - **The McNair research is finished.** Its paper, numbers, project page and job text stay exactly as they were. Nothing interactive uses its data.

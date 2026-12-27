@@ -15,10 +15,9 @@ import PageLayout from '../layouts/PageLayout.astro';
     <header>
       <h1>Pick the resume for the role</h1>
       <p class="lede">Each option is one page and draws on the same work. They differ in which projects lead and which skills come first.</p>
-      <p class="actions">
-        <a class="button button-solid" href="/cv.html">View full CV</a>
-        <a class="button" href="/assets/Waleed_Alghaithi_CV.pdf" download>Download CV (PDF)</a>
-      </p>
+      <nav class="roles" aria-label="Resumes by position">
+        {resumes.map((resume) => <a class="button" href={`#resume-${resume.role}`}>{resume.title.replace(' Engineer', '')}</a>)}
+      </nav>
     </header>
 
     {resumes.map((resume, i) => {
@@ -53,7 +52,8 @@ import PageLayout from '../layouts/PageLayout.astro';
 
   main { max-width: 56rem; margin-inline: auto; }
   .lede { font-size: var(--text-lg); line-height: 1.5; margin-top: var(--space-4); max-width: var(--reading-width); }
-  .actions { max-width: none; display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-5) 0 var(--space-7); }
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) var(--space-2); margin: var(--space-5) 0 var(--space-7); }
+  .roles a { justify-content: center; padding-inline: var(--space-2); text-align: center; }
   article { display: grid; gap: var(--space-5) var(--space-6); margin-top: var(--space-4); }
   .shot { width: 11rem; aspect-ratio: 17 / 22; overflow: hidden; clip-path: var(--corners); background: var(--color-plate); }
   h2 { font-size: var(--text-xl); }
@@ -66,5 +66,8 @@ import PageLayout from '../layouts/PageLayout.astro';
   .links a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap-size); font-weight: 600; text-underline-offset: 0.25em; text-decoration-color: var(--color-control); }
   .full { padding-top: var(--space-6); }
 
-  @media (--from-small) { article { grid-template-columns: 11rem minmax(0, 1fr); } }
+  @media (--from-small) {
+    .roles { grid-template-columns: repeat(4, 1fr); }
+    article { grid-template-columns: 11rem minmax(0, 1fr); }
+  }
 </style>
