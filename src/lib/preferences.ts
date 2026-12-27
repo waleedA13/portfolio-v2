@@ -2,10 +2,11 @@ import { createSignal } from './event.ts';
 
 export type Theme = 'dark' | 'light';
 
+// Every visit starts dark and moving. A choice lasts until the tab is closed, so it follows along from page to page.
 // Private browsing can block storage. The site still works, it just forgets.
 function read(key: string): string | null {
   try {
-    return localStorage.getItem(key);
+    return sessionStorage.getItem(key);
   } catch {
     return null;
   }
@@ -13,7 +14,7 @@ function read(key: string): string | null {
 
 function write(key: string, value: string) {
   try {
-    localStorage.setItem(key, value);
+    sessionStorage.setItem(key, value);
   } catch {
     /* nothing to do */
   }

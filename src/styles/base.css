@@ -6,7 +6,8 @@ html {
   /* 100% is whatever text size the visitor's browser is set to. Past a big monitor, everything grows with the screen. */
   font-size: max(clamp(100%, 93.75% + 0.25vw, 112.5%), min(0.8vw, 1.35vh));
   scroll-behavior: smooth;
-  scroll-padding-top: var(--space-6);
+  /* Room for the signs at the top of a phone screen. */
+  scroll-padding-top: calc(var(--tap-size) + var(--space-5));
   /* Keeps whatever has focus clear of the shelf along the bottom of small screens. */
   scroll-padding-bottom: calc(var(--shelf-height) + var(--space-7));
   -webkit-text-size-adjust: 100%;
@@ -118,7 +119,7 @@ strong { font-weight: 600; color: var(--color-text); }
   .button { padding: 0 var(--space-5); }
 }
 @media (--tree-fits) {
-  html { scroll-padding-bottom: 0; }
+  html { scroll-padding: var(--space-6) 0 0; }
 }
 
 @media (--calm) {

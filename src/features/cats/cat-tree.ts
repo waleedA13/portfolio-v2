@@ -18,7 +18,7 @@ const JUMP_SECONDS = 0.42;
 const HURRIED_JUMP_SECONDS = 0.26;
 const REST_BETWEEN_JUMPS = 0.06;
 const TALK_SECONDS = 3.5;
-/** On phones the cat sits on a board this long before getting out of the way of the words. */
+/** On phones the cat sits on a board at least this long, even with words behind it. */
 const VISIT_SECONDS = 1.8;
 /** Two perches this close in height are one shelf, so the cat walks. */
 const LEVEL_PIXELS = 6;
@@ -28,7 +28,8 @@ const WALK_WITHIN_SECONDS = 1.1;
 export function createCatTree(root: HTMLElement, { cat: definition, clock, still, start }: Options) {
   const all = [...root.querySelectorAll<HTMLElement>('[data-perch]')];
   const cat = new Cat(definition);
-  let at = Math.max(0, all.findIndex((perch) => perch.dataset.perch === start));
+  const indexOf = (name: string) => all.findIndex((perch) => perch.dataset.perch === name);
+  let at = Math.max(0, indexOf(start));
   let wanted = at;
   let jump: { from: Spot; to: Spot; target: number; share: number } | null = null;
   /** Between two boards on the shelf. Turning back halfway still means walking. */
@@ -36,7 +37,8 @@ export function createCatTree(root: HTMLElement, { cat: definition, clock, still
   let rest = 0;
   let talkLeft = 0;
   let board = start;
-  let isOut = start === 'home';
+  /** Words on the first screen. On phones the cat may stay in view as long as it doesn't cover them. */
+  let words: Element[] = [];
   let visitLeft = 0;
 
   /** On phones the tree is a single shelf along the bottom. */
@@ -47,7 +49,6 @@ export function createCatTree(root: HTMLElement, { cat: definition, clock, still
     if (isShelf()) return perch.closest('nav') !== null;
     return perch.getBoundingClientRect().top >= cat.element.offsetHeight;
   }
-  /** On the first screen of a phone the cat waits at the far end of the shelf, clear of the words and buttons. */
   const farEnd = () => all.findLastIndex(reachable);
 
   function nearest(index: number): number {
@@ -71,9 +72,9 @@ export function createCatTree(root: HTMLElement, { cat: definition, clock, still
     jump = null;
     walking = false;
     at = nearest(at);
-    wanted = nearest(wanted);
+    wanted = nearest(isShelf() ? wanted : indexOf(board));
     if (still) {
-      if (visitLeft > 0) endVisit();
+      visitLeft = 0;
       at = wanted;
     }
     const { x, y } = spotOn(at);
@@ -110,7 +111,7 @@ export function createCatTree(root: HTMLElement, { cat: definition, clock, still
     }
     if ((at === wanted && !walking) || rest > 0) {
       rest -= seconds;
-      if (at === wanted && visitLeft > 0 && (visitLeft -= seconds) <= 0) endVisit();
+      if (at === wanted && visitLeft > 0 && (visitLeft -= seconds) <= 0) hideOrShow();
       return cat.sit(seconds);
     }
     const goal = spotOn(wanted);
@@ -153,32 +154,40 @@ export function createCatTree(root: HTMLElement, { cat: definition, clock, still
     else react();
   }
 
-  /** Down the page there are words to read, so on phones the cat only comes up to visit a board or say something. */
-  function hideOrShow() {
-    cat.element.toggleAttribute('data-hiding', !isOut && talkLeft <= 0 && visitLeft <= 0);
+  /** Whether a cat sitting on its board would cover none of the words. The drawing is smaller than its box. */
+  function isClear() {
+    const { x } = spotOn(wanted);
+    const { offsetWidth: width, offsetHeight: height } = cat.element;
+    const shelf = all[wanted].getBoundingClientRect().top;
+    return words.every((element) => {
+      const box = element.getBoundingClientRect();
+      return box.right < x - width * 0.3 || box.left > x + width * 0.3 || box.bottom < shelf - height * 0.8 || box.top > shelf;
+    });
   }
 
-  function endVisit() {
-    visitLeft = 0;
-    if (isShelf() && isOut) wanted = farEnd();
-    hideOrShow();
+  /** Down the page there are words everywhere, so on phones the cat only comes up to visit a board or say something. */
+  function hideOrShow() {
+    const mayStay = talkLeft > 0 || visitLeft > 0 || (words.length > 0 && (!isShelf() || isClear()));
+    cat.element.toggleAttribute('data-hiding', !mayStay);
   }
 
   cat.element.addEventListener('click', onClick);
   root.append(cat.element);
-  hideOrShow();
   settle();
+  hideOrShow();
   window.addEventListener('resize', onResize);
+  window.addEventListener('scroll', () => words.length > 0 && hideOrShow(), { passive: true });
   clock.subscribe(onFrame);
 
   return {
     react,
-    /** Sends the cat to a perch by name. `out` means it stays in view afterwards on phones. */
-    goTo(name: string, out = name === 'home') {
-      const index = all.findIndex((perch) => perch.dataset.perch === name);
+    /** Sends the cat to a perch by name. On phones it ducks afterwards, unless `around` lists the words there and it covers none. */
+    goTo(name: string, around: Element[] = []) {
+      const index = indexOf(name);
       if (index < 0) return;
-      isOut = out;
-      wanted = nearest(index);
+      words = around;
+      // The name and the contact part have no board on the shelf, so the cat stays where it is.
+      if (!(isShelf() && !reachable(all[index]) && reachable(all[wanted]))) wanted = nearest(index);
       if (name !== board) visitLeft = VISIT_SECONDS;
       board = name;
       if (still) settle();

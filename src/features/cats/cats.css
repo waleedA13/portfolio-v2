@@ -13,10 +13,11 @@
   border: 0;
   background: 0 0 no-repeat;
   cursor: pointer;
-  transition: bottom var(--slow) var(--ease), visibility var(--slow);
+  /* The short wait keeps it from popping up between two lines that scroll past. */
+  transition: bottom var(--slow) var(--ease) 0.15s, visibility var(--slow) 0.15s;
 }
 /* On a phone there are words right above the shelf, so the cat ducks behind it while you read. */
-.cat[data-hiding] { bottom: calc(var(--shelf-top) - var(--cat-width)); visibility: hidden; }
+.cat[data-hiding] { bottom: calc(var(--shelf-top) - var(--cat-width)); visibility: hidden; transition-delay: 0s; }
 
 .cat-says {
   position: absolute;

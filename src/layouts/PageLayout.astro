@@ -43,10 +43,10 @@ const icon =
     <meta property="og:image" content={shareImage} />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" href={icon} />
-    {/* Runs before first paint, so a saved light theme never flashes dark. */}
+    {/* Runs before first paint, so a light theme chosen on another page never flashes dark. */}
     <script is:inline>
       try {
-        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+        if (sessionStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
       } catch {}
     </script>
     <Font cssVariable="--font-display" preload={[{ subset: 'latin' }]} />

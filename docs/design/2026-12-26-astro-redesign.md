@@ -26,7 +26,7 @@ Each bridge cable is one score from the network, newest next to the nearest towe
 
 ### The cat tree (`features/cats`)
 
-From 1200px wide the tree stands on the left, with the same amount of room kept free on the right, so the page is in the middle of the screen. Below that, on tablets and phones, it's a shelf along the bottom. Nami waits at its right end on the first screen. When the current board changes she walks along the shelf to it, sits there for a moment, then gets out of the way: back to the right end on the first screen, behind the shelf everywhere else. Clicking her makes her talk, unless there's a link under her, which gets the click instead.
+From 1200px wide the tree stands on the left, with the same amount of room kept free on the right, so the page is in the middle of the screen. Below that, on tablets and phones, it's a shelf along the bottom. The name and the switches sit at the top, slide away while you scroll down and come back when you scroll up. Nami waits at its right end on the first screen. When the current board changes she walks along the shelf to it, and sits there for a moment. On the first screen she stays as long as she covers no words. Everywhere else she ducks behind the shelf. Clicking her makes her talk, unless there's a link under her, which gets the click instead.
 
 Henry sleeps on top of the About panel. Pet him and he opens his eyes.
 
@@ -56,4 +56,4 @@ Two inputs, 16 then 8 neurons, one output, trained in the browser with Adam on m
 ## Not done
 
 - Henry has one pose. He doesn't walk yet.
-- The site starts dark even if the visitor's device prefers light. One tap changes it.
+- Every visit starts dark and moving, even if the visitor's device prefers light. A tap changes either one until the tab is closed. Only a device set to reduce motion starts still.

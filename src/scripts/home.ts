@@ -38,11 +38,14 @@ const lively = ['top', 'network', 'contact'];
 /** Boards that lead to a button on the first screen instead of a part of the page. */
 const toButton = ['resume', 'cv'];
 
+/** On phones Nami stays in view on the first screen, as long as she covers none of these. */
+const firstScreenWords = [...document.querySelectorAll('.quick-facts li, .bridge-note')];
+
 const reading = createReadingPlace(boards, (board, asked) => {
   for (const link of document.querySelectorAll('[data-cat-tree] [aria-current]')) link.removeAttribute('aria-current');
   document.querySelector(`[data-cat-tree] a[data-perch="${board}"]`)?.setAttribute('aria-current', 'true');
   for (const id of toButton) find(`#${id}`).toggleAttribute('data-lit', asked && id === board);
-  cat.goTo(board, asked || board === 'home');
+  cat.goTo(board, asked || board === 'home' ? firstScreenWords : []);
 });
 watchSections(Object.keys(boards), (id) => {
   scene.setResting(!lively.includes(id));
