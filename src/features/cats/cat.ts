@@ -50,12 +50,18 @@ export class Cat {
     this.bubble = document.createElement('span');
     this.bubble.className = 'cat-says';
     this.bubble.setAttribute('role', 'status');
-    this.element.append(this.bubble);
+    const nameTag = document.createElement('span');
+    nameTag.className = 'cat-name';
+    nameTag.textContent = definition.name;
+    // The button's label already says the name out loud.
+    nameTag.setAttribute('aria-hidden', 'true');
+    this.element.append(nameTag, this.bubble);
   }
 
   place(x: number, y: number) {
     this.x = x;
     this.y = y;
+    this.element.dataset.facing = this.facing;
     // Whole pixels keep the drawing sharp.
     this.element.style.translate = `calc(${Math.round(x)}px - 50%) calc(${Math.round(y)}px - var(--cat-foot, 0%))`;
   }

@@ -39,7 +39,7 @@ const lively = ['top', 'network', 'contact'];
 const toButton = ['resume', 'cv'];
 
 /** On phones Nami stays in view on the first screen, as long as she covers none of these. */
-const firstScreenWords = [...document.querySelectorAll('.quick-facts li, .bridge-note')];
+const firstScreenWords = [...document.querySelectorAll('.actions a, .quick-facts li, .bridge-note')];
 
 const reading = createReadingPlace(boards, (board, asked) => {
   for (const link of document.querySelectorAll('[data-cat-tree] [aria-current]')) link.removeAttribute('aria-current');

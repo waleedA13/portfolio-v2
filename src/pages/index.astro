@@ -146,7 +146,7 @@ const person = {
   /* The first screen belongs to the bay: words in the sky, facts on the water. */
   #top { padding-bottom: var(--space-7); }
   /* On phones this leaves room below for the facts, the cat and her shelf. */
-  .sky { container-type: inline-size; min-height: calc(100svh - 20.5rem); }
+  .sky { container-type: inline-size; min-height: calc(100svh - 20.75rem); }
   /* Two lines wherever there is room, so the bridge stays in view. */
   h1 { margin-top: var(--space-3); font-size: clamp(min(2.875rem, 13.5cqi), 7.4cqi, 7rem); }
   .who { margin-top: var(--space-3); max-width: none; }
@@ -163,9 +163,8 @@ const person = {
   .quick-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-3); font-size: var(--text-md); line-height: 1.25; }
   .quick-facts li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; }
   .quick-facts strong { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; line-height: 1.15; }
-  /* On phones Nami waits at the right end of the shelf, and the words leave her a lane. */
-  @media not (--tree-fits) { .bridge-note { max-width: min(34rem, 100% - 0.5 * var(--cat-width)); } }
-  @media (--low-phone) { .quick-facts { max-width: calc(100% - 0.4 * var(--cat-width)); font-size: var(--text-base); } }
+  @media not (--tree-fits) { .bridge-note { max-width: 34rem; } }
+  @media (--low-phone) { .quick-facts { font-size: var(--text-base); } }
 
   #network { margin-top: var(--space-section); }
   .intro { max-width: var(--reading-width); margin-bottom: var(--space-6); }
@@ -194,12 +193,13 @@ const person = {
   :global([data-theme='dark']) .github img { filter: invert(1) hue-rotate(180deg) saturate(0.8); }
 
   @media (--from-medium) {
-    #top { min-height: calc(100svh - var(--page-top)); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-5); padding-bottom: calc(var(--shelf-height) + var(--space-5)); }
+    /* Nami sits on the shelf, under the words. */
+    #top { min-height: calc(100svh - var(--page-top)); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-5); padding-bottom: calc(var(--shelf-height) + 0.6 * var(--cat-width)); }
     .sky { min-height: 0; }
     .actions, .who { margin-top: var(--space-4); }
-    .shore { grid-template-columns: minmax(0, max-content) minmax(0, 26rem); justify-content: space-between; align-items: end; padding-right: calc(0.8 * var(--cat-width)); }
+    .shore { grid-template-columns: minmax(0, max-content) minmax(0, 26rem); justify-content: space-between; align-items: end; }
   }
-  @media (--tree-fits) { #top { padding-bottom: var(--space-6); } .shore { padding-right: 0; } }
+  @media (--tree-fits) { #top { padding-bottom: var(--space-6); } }
   @media (--short) { h1 { font-size: clamp(2.25rem, 5.2cqi, 4.5rem); } .who { font-size: var(--text-md); } .actions { margin-top: var(--space-4); } .sky { min-height: 0; } }
   /* A phone on its side: the buttons should still make it onto the first screen. */
   @media (--low-phone) and (--short) { h1, .who { margin-top: var(--space-2); } .actions { margin-top: var(--space-3); } }

@@ -3,11 +3,12 @@
 // His sheet has three pictures side by side: breathing out, breathing in, awake.
 ---
 
-<button class="henry" type="button" aria-label="Pet Henry" data-henry><span class="cat-says" data-side="left" role="status"></span></button>
+<button class="henry" type="button" aria-label="Pet Henry" data-henry><span class="cat-name" aria-hidden="true">Henry</span><span class="cat-says" data-side="left" role="status"></span></button>
 
 <style>
   .henry { --width: calc(1.1 * var(--cat-width)); position: absolute; bottom: calc(100% - 0.045 * var(--width)); right: clamp(var(--space-3), 6%, var(--space-7)); width: var(--width); aspect-ratio: 490 / 290; padding: 0; border: 0; background: url('/assets/img/henry.webp?v=1') 0 0 / 300% 100% no-repeat; cursor: pointer; animation: breathe 3.4s steps(1) infinite; }
   .henry .cat-says { bottom: 60%; right: 102%; }
+  .henry .cat-name { bottom: 100%; left: 28%; }
   .henry[data-awake] { animation: none; background-position: 100% 0; }
   :global([data-still]) .henry:not([data-awake]) { animation: none; }
   @keyframes breathe { 0% { background-position: 0 0; } 50% { background-position: 50% 0; } }

@@ -49,10 +49,10 @@ export function createCatTree(root: HTMLElement, { cat: definition, clock, still
     if (isShelf()) return perch.closest('nav') !== null;
     return perch.getBoundingClientRect().top >= cat.element.offsetHeight;
   }
-  const farEnd = () => all.findLastIndex(reachable);
 
   function nearest(index: number): number {
-    if (isShelf() && !reachable(all[index])) return farEnd();
+    // The name and the switches are not on the shelf. The cat starts on its first board instead.
+    if (isShelf() && !reachable(all[index])) return all.findIndex(reachable);
     for (let away = 0; away < all.length; away++) {
       for (const i of [index - away, index + away]) if (all[i] && reachable(all[i])) return i;
     }
@@ -63,8 +63,8 @@ export function createCatTree(root: HTMLElement, { cat: definition, clock, still
     const box = all[index].getBoundingClientRect();
     const half = cat.element.offsetWidth / 2;
     // The outer end of a board has the most room above it.
-    const side = isShelf() ? (index === farEnd() ? 'end' : 'middle') : all[index].dataset.side;
-    const x = side === 'end' ? box.right : side === 'left' ? box.left + half * 0.75 : side === 'right' ? box.right - half * 0.75 : box.left + box.width / 2;
+    const side = isShelf() ? 'middle' : all[index].dataset.side;
+    const x = side === 'left' ? box.left + half * 0.75 : side === 'right' ? box.right - half * 0.75 : box.left + box.width / 2;
     return { x: Math.max(half * 0.8, Math.min(window.innerWidth - half * 0.8, x)), y: isShelf() ? 0 : box.top + 1 };
   }
 
