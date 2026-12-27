@@ -45,7 +45,8 @@ const [first, ...rest] = name.split(' ');
   .house, .base { position: fixed; top: calc(var(--space-3) + env(safe-area-inset-top)); z-index: var(--layer-tree); }
   /* The page fades out behind them. */
   .tree::before { content: ''; position: fixed; inset: 0 0 auto; z-index: calc(var(--layer-tree) - 1); height: calc(var(--tap-size) + 2 * var(--space-3) + env(safe-area-inset-top)); background: linear-gradient(var(--art-sky) 75%, transparent); pointer-events: none; }
-  .house { left: var(--gutter); display: inline-flex; align-items: center; gap: 0.3em; min-height: var(--tap-size); padding: 0 var(--space-4); font-family: var(--font-display); font-weight: 500; text-decoration: none; letter-spacing: -0.02em; }
+  /* Flat, like the switches beside it. */
+  .house { --depth: 0px; left: var(--gutter); display: inline-flex; align-items: center; gap: 0.3em; min-height: var(--tap-size); padding: 0 var(--space-4); font-family: var(--font-display); font-weight: 500; text-decoration: none; letter-spacing: -0.02em; }
   .house strong { font-weight: 800; }
   .base { right: var(--gutter); display: flex; align-items: center; justify-content: center; clip-path: var(--corners); }
   .post { display: none; }
@@ -64,7 +65,7 @@ const [first, ...rest] = name.split(' ');
     /* On a very wide screen the tree comes along with the page instead of staying at the edge. */
     .tree { position: fixed; inset: 0 auto 0 max(0px, 50% - var(--page-width) / 2 - var(--side-room)); z-index: var(--layer-tree); width: var(--tree-width); display: flex; flex-direction: column; align-items: center; padding: 6.5rem 0 0 var(--space-3); }
     .house, .base { position: relative; inset: auto; flex: none; }
-    .house { display: block; width: 9.75rem; padding: var(--space-4) var(--space-3) var(--space-3); font-size: var(--text-md); line-height: 1.15; text-align: center; }
+    .house { --depth: var(--press-depth); display: block; width: 9.75rem; padding: var(--space-4) var(--space-3) var(--space-3); font-size: var(--text-md); line-height: 1.15; text-align: center; }
     .house strong { display: block; font-size: var(--text-xl); letter-spacing: -0.04em; }
     .house::before, .house::after { content: ''; position: absolute; bottom: 100%; left: calc(3 * var(--pixel)); width: calc(12 * var(--pixel)); height: calc(8 * var(--pixel)); background: var(--face); clip-path: var(--ear); }
     .house::after { left: auto; right: calc(3 * var(--pixel)); scale: -1 1; }

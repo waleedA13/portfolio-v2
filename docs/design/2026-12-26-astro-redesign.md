@@ -41,7 +41,7 @@ Two inputs, 16 then 8 neurons, one output, trained in the browser with Adam on m
 - **Travel preview:** the planner's rules on a made-up trip.
 - **Work timeline:** bars placed by the real dates, next to the job being read.
 - **Skill map:** lines from a skill to the projects and jobs that used it. `data/skills.ts` keeps that list and the rule for what counts. A job that is the same work as a project is listed once. On phones the matches stay in sight along the bottom.
-- **Yarn hills:** drop yarn and it rolls downhill by gradient descent, then says why it stopped.
+- **Yarn hills:** click anywhere, words included, and yarn rolls downhill by gradient descent, then says why it stopped. While there is yarn, a reset button stays on screen to clear it away.
 
 ## Code rules
 

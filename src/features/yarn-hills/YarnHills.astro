@@ -6,8 +6,9 @@
   <canvas aria-hidden="true"></canvas>
   <div class="content"><slot /></div>
   <div class="play">
-    <p>Tap or click a hill to drop a ball of yarn. It rolls downhill the way a model learns, one small step at a time.</p>
-    <button class="button button-solid" type="button">Drop some yarn</button>
+    <p class="how">Tap or click anywhere here to drop a ball of yarn. It rolls downhill the way a model learns, one small step at a time.</p>
+    <button class="button button-solid" type="button" data-drop>Drop some yarn</button>
+    <button class="button reset" type="button" data-reset hidden>Reset<span class="sr-only"> the yarn</span></button>
     <p class="result" role="status" data-result></p>
   </div>
 </div>
@@ -15,18 +16,29 @@
 <style>
   @import '../../styles/breakpoints.css';
 
-  .hills { position: relative; overflow: hidden; padding: clamp(1.25rem, 3vw, 2.5rem); }
-  canvas { position: absolute; inset: 0 auto auto 0; image-rendering: pixelated; cursor: pointer; }
-  .content, .play { position: relative; z-index: var(--layer-content); pointer-events: none; }
+  .hills { position: relative; overflow: clip; padding: clamp(1.25rem, 3vw, 2.5rem); cursor: pointer; }
+  canvas { position: absolute; inset: 0 auto auto 0; image-rendering: pixelated; }
+  .content, .play > * { position: relative; z-index: var(--layer-content); }
+  /* The gaps between the words belong to the hills. */
+  .content, .play { pointer-events: none; }
   .content :global(:is(p, dl, figure, h2, h3)), .play > * { pointer-events: auto; }
-  .play { padding-top: 13rem; }
+  /* Its parts sit directly in the hills, so the reset button can follow along the whole way. */
+  .play { display: contents; }
   .play p { max-width: 24rem; }
-  .play .button { margin-top: var(--space-3); }
-  .result { min-height: 3.3em; margin-top: var(--space-3); color: var(--color-henry); }
+  .play .how { margin-top: 13rem; }
+  .play .button { margin-top: var(--space-3); margin-right: var(--space-1); }
+  /* While there is yarn, this stays on screen, however far down its own place is. On phones that is just above the cat's head. */
+  .play .reset { position: sticky; bottom: calc(var(--shelf-height) + env(safe-area-inset-bottom) + 0.75 * var(--cat-width) + var(--space-3)); }
+  .reset[hidden] { visibility: hidden; }
+  /* Room for the longest message, so the buttons stay put when it comes and goes. */
+  .result { min-height: 4.95em; margin-top: var(--space-3); color: var(--color-henry); }
 
+  @media (--tree-fits) { .play .reset { bottom: var(--space-5); } }
   @media (--from-large) {
     /* Beside the text, the hills on the right are free to play with. */
     .hills { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 2fr); gap: var(--space-7); }
-    .play { padding: 0; align-self: end; }
+    .play { display: block; align-content: end; }
+    .play .how { margin-top: 0; }
+    .result { min-height: 8.25em; }
   }
 </style>

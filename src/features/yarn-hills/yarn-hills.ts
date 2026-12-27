@@ -9,6 +9,8 @@ const HIGHEST = 1.25;
 const BUMP_HEIGHT = 0.45;
 const STEPS_PER_SECOND = 70;
 const MOST_YARN = 6;
+/** The second click of a double click on the reset button lands on the hills behind it. */
+const AFTER_RESET_MS = 400;
 
 /** A ball of yarn. The dark strands turn as it rolls. */
 const BALL = ['  ooooo  ', ' oo-ooo- ', 'ooo-oo-oo', 'oo-oo-ooo', 'oo-oo-ooo', 'oo-oo-ooo', 'ooo-oo-oo', ' ooo-oo- ', '  ooooo  '];
@@ -32,7 +34,8 @@ const toRgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at +
 /** Hills that rise under the cursor. A click drops a ball of yarn that rolls down them. */
 export function createYarnHills(root: HTMLElement, { clock, isStill }: Options) {
   const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
-  const button = root.querySelector<HTMLButtonElement>('button')!;
+  const dropButton = root.querySelector<HTMLButtonElement>('[data-drop]')!;
+  const resetButton = root.querySelector<HTMLButtonElement>('[data-reset]')!;
   const result = root.querySelector<HTMLElement>('[data-result]')!;
   const context = canvas.getContext('2d')!;
   const bump: Bump = { x: 0.7, y: 0.5, height: 0 };
@@ -41,6 +44,7 @@ export function createYarnHills(root: HTMLElement, { clock, isStill }: Options) 
   let image = context.createImageData(1, 1);
   let heights = new Float32Array(0);
   let stepsOwed = 0;
+  let clearedAt = -AFTER_RESET_MS;
   let stopFrames: (() => void) | null = null;
 
   /** The hills use the same pixels as the scene behind the page. */
@@ -142,7 +146,18 @@ export function createYarnHills(root: HTMLElement, { clock, isStill }: Options) 
       while (yarn.step(bump));
       describe(yarn);
     }
+    resetButton.hidden = false;
     wake();
+  }
+
+  /** Clears the hills, so the words on them are easy to read again. */
+  function reset(event: MouseEvent) {
+    clearedAt = event.timeStamp;
+    balls = [];
+    result.textContent = '';
+    dropButton.focus({ preventScroll: true });
+    resetButton.hidden = true;
+    paint();
   }
 
   const toSpot = (event: MouseEvent): Spot => {
@@ -159,9 +174,16 @@ export function createYarnHills(root: HTMLElement, { clock, isStill }: Options) 
     pointer = null;
     wake();
   });
-  canvas.addEventListener('click', (event) => drop(toSpot(event)));
+  root.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    // The words are part of the hills too, unless someone is selecting them to copy.
+    const selecting = target !== canvas && !getSelection()?.isCollapsed;
+    const justCleared = event.timeStamp - clearedAt < AFTER_RESET_MS;
+    if (!selecting && !justCleared && !target.closest('button, a')) drop(toSpot(event));
+  });
   // The button drops it somewhere on the open side, where the text doesn't cover it.
-  button.addEventListener('click', () => drop({ x: 0.55 + Math.random() * 0.4, y: 0.08 + Math.random() * 0.8 }));
+  dropButton.addEventListener('click', () => drop({ x: 0.55 + Math.random() * 0.4, y: 0.08 + Math.random() * 0.8 }));
+  resetButton.addEventListener('click', reset);
   new ResizeObserver(resize).observe(root);
 
   /** Call `refreshColors` after the theme changes. */
