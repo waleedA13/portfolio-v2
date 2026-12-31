@@ -9,7 +9,7 @@ export const about = {
     },
     {
       label: 'Coursework',
-      text: 'Algorithms, Software Engineering, ML, AI: Search & Reasoning, Deep RL, Systems Programming',
+      text: 'Algorithms, Software Engineering, ML, Unsupervised Learning, AI: Search & Reasoning, Deep RL, Systems Programming',
     },
     {
       label: 'Certified',
